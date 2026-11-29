@@ -33,3 +33,8 @@ See `shared-goals.json`. The current shared goals are:
 - **CG-005** — Stand up a small deployable artifact for Central if contributors want one (proposed, normal, contingent on a contributor decision)
 
 Do not treat this README as the canonical goal list; `shared-goals.json` is. Lists here are navigation aids only.
+
+
+## Applied Computational Intelligence Programme
+
+A separate programme is coordinated here under [`projects/applied-computational-intelligence/`](../applied-computational-intelligence/README.md). It defines three independent foundations (Autonomous Development Environment, GPU Computational Engine, Personal Intelligence Engine) and downstream applications. This programme is not part of Central's own product scope; Central provides the durable documentation and coordination location.
