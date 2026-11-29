@@ -63,3 +63,31 @@ def verify(workspace: Path, approve: bool = True) -> dict:
     task["evidence"] = checks
     save_task(workspace, task)
     return task["verification"]
+
+
+def apply_plan(workspace: Path, approved: bool = False) -> dict:
+    """Execute plan commands sequentially only after explicit whole-plan approval."""
+    workspace = workspace.resolve()
+    plan_path = workspace / ".ade" / "plan.json"
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    task = load_task(workspace)
+    if plan.get("task_id") != task.get("id"):
+        raise ValueError("Plan does not belong to the current task")
+    if not approved:
+        return {"status": "approval_required", "step_count": len(plan["steps"]), "summary": plan["summary"]}
+    results = []
+    for index, step in enumerate(plan["steps"], 1):
+        result = execute(workspace, step["command"], approved=True)
+        result["plan_step"] = index
+        result["description"] = step["description"]
+        results.append(result)
+        event(workspace, "plan_step", step["description"], task_id=task["id"], index=index, result=result)
+        if result["status"] != "completed":
+            break
+    plan["execution"] = {"started_at": now(), "results": results,
+                         "status": "completed" if len(results)==len(plan["steps"]) and all(r["status"]=="completed" for r in results) else "stopped"}
+    plan_path.write_text(json.dumps(plan, indent=2) + "\\n", encoding="utf-8")
+    diff = run(["git", "diff"], workspace, timeout=30)
+    plan["execution"]["diff"] = diff
+    plan_path.write_text(json.dumps(plan, indent=2) + "\\n", encoding="utf-8")
+    return plan["execution"]
