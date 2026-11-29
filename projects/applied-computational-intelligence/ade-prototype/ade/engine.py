@@ -86,8 +86,8 @@ def apply_plan(workspace: Path, approved: bool = False) -> dict:
             break
     plan["execution"] = {"started_at": now(), "results": results,
                          "status": "completed" if len(results)==len(plan["steps"]) and all(r["status"]=="completed" for r in results) else "stopped"}
-    plan_path.write_text(json.dumps(plan, indent=2) + "\\n", encoding="utf-8")
+    plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     diff = run(["git", "diff"], workspace, timeout=30)
     plan["execution"]["diff"] = diff
-    plan_path.write_text(json.dumps(plan, indent=2) + "\\n", encoding="utf-8")
+    plan_path.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     return plan["execution"]
