@@ -19,11 +19,12 @@ def start_task(workspace: Path, task_file: Path) -> dict:
     spec = json.loads(task_file.read_text(encoding="utf-8"))
     if not spec.get("objective") or not spec.get("acceptance_criteria"):
         raise ValueError("Task requires objective and acceptance_criteria")
+    baseline = run(["git", "status", "--short"], workspace, approved=True)
     task = {"schema_version": 1, "id": str(uuid.uuid4()), "objective": spec["objective"],
             "acceptance_criteria": spec["acceptance_criteria"], "verification_commands": spec.get("verification_commands", []),
-            "status": "planned", "created_at": now(), "updated_at": now(), "steps": [], "evidence": []}
+            "status": "planned", "created_at": now(), "updated_at": now(), "steps": [], "evidence": [], "baseline_git_status": baseline}
     save_task(workspace, task)
-    event(workspace, "task_created", task["objective"], task_id=task["id"])
+    event(workspace, "task_created", task["objective"], task_id=task["id"], baseline=baseline)
     return task
 
 def execute(workspace: Path, command: list[str], approved: bool = False, timeout: int = 60) -> dict:
@@ -31,6 +32,11 @@ def execute(workspace: Path, command: list[str], approved: bool = False, timeout
     task = load_task(workspace)
     result = run(command, workspace, timeout=timeout, approved=approved)
     task["steps"].append(result)
+    artifact_dir = workspace / ".ade" / "artifacts"
+    artifact_dir.mkdir(parents=True, exist_ok=True)
+    artifact_file = artifact_dir / f"step-{len(task['steps']):04d}.json"
+    artifact_file.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    result["artifact"] = str(artifact_file.relative_to(workspace))
     task["updated_at"] = now()
     if result["status"] == "completed":
         task["status"] = "in_progress"
