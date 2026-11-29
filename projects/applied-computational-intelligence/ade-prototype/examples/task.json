@@ -1,0 +1,12 @@
+{
+  "objective": "Fix a reproducible bug in this repository.",
+  "acceptance_criteria": [
+    "The failure is reproduced before the change.",
+    "The smallest appropriate fix is implemented.",
+    "Relevant tests pass.",
+    "The change is reviewable and documented."
+  ],
+  "verification_commands": [
+    ["pytest", "-q"]
+  ]
+}
