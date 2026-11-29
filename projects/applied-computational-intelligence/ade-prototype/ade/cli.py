@@ -2,6 +2,7 @@ from __future__ import annotations
 import argparse, json
 from pathlib import Path
 from .engine import init_workspace, start_task, execute, verify, apply_plan
+from .agent import run_loop
 from .planner import create_plan
 from .provider import ProviderError
 from .store import load_task, events_path
