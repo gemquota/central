@@ -1,7 +1,7 @@
 from __future__ import annotations
 import argparse, json
 from pathlib import Path
-from .engine import init_workspace, start_task, execute, verify
+from .engine import init_workspace, start_task, execute, verify, apply_plan
 from .planner import create_plan
 from .provider import ProviderError
 from .store import load_task, events_path
@@ -11,7 +11,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="action", required=True)
     p_init = sub.add_parser("init"); p_init.add_argument("workspace", type=Path)
     p_run = sub.add_parser("run"); p_run.add_argument("workspace", type=Path); p_run.add_argument("task", type=Path)
-    p_plan = sub.add_parser("plan"); p_plan.add_argument("workspace", type=Path)
+    p_plan = sub.add_parser("plan"); p_plan.add_argument("workspace", type=Path)\n    p_apply = sub.add_parser("apply-plan"); p_apply.add_argument("workspace", type=Path); p_apply.add_argument("--approve", action="store_true")
     p_exec = sub.add_parser("exec"); p_exec.add_argument("workspace", type=Path); p_exec.add_argument("command", nargs="+"); p_exec.add_argument("--approve-write", action="store_true"); p_exec.add_argument("--timeout", type=int, default=60)
     p_verify = sub.add_parser("verify"); p_verify.add_argument("workspace", type=Path); p_verify.add_argument("--approve", action="store_true")
     p_status = sub.add_parser("status"); p_status.add_argument("workspace", type=Path)
