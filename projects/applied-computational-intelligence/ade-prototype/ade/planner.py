@@ -38,6 +38,6 @@ def create_plan(workspace: Path) -> dict:
     plan = validate_plan(complete_json(SYSTEM, prompt))
     plan.update({"created_at": now(), "task_id": task["id"], "approval_required": True})
     target = root(workspace) / "plan.json"
-    target.write_text(json.dumps(plan, indent=2) + "\\n", encoding="utf-8")
+    target.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
     event(workspace, "plan_created", plan["summary"], task_id=task["id"], step_count=len(plan["steps"]))
     return plan
