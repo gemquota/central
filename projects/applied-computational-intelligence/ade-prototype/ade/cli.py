@@ -2,7 +2,8 @@ from __future__ import annotations
 import argparse, json
 from pathlib import Path
 from .engine import init_workspace, start_task, execute, verify
-from .planner import create_plan, ProviderError
+from .planner import create_plan
+from .provider import ProviderError
 from .store import load_task, events_path
 
 def main(argv=None):
