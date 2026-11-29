@@ -285,3 +285,10 @@ No secret values are committed. See BACKEND_SETUP.md for the exact server enviro
 - Added regression assertions for the alias relationships.
 - Frontend JavaScript syntax rechecked: pass.
 - Production deployment READY: `dpl_64BjMqM6qDFP4N9C6NsPURPjnqSF`, commit `ff3fbc90218fb4208f45cd959e5f1ce6fda2145e`. Termalin host was offline, so Node regression script could not be executed during this hotfix.
+
+
+## Message action row interaction
+
+- Message action buttons remain on one horizontal row on mobile and desktop; the row scrolls horizontally when it exceeds the available width.
+- Each action starts compact and icon-only. Tapping an action expands that button to show its accessible name; tapping another action collapses the previous one in the same row.
+- Expansion is touch-driven and does not depend on hover.
