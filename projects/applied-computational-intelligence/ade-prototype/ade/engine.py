@@ -1,0 +1,59 @@
+from __future__ import annotations
+import json, uuid
+from pathlib import Path
+from .store import save_task, load_task, event, now
+from .tools import run
+
+def init_workspace(path: Path) -> Path:
+    path = path.resolve()
+    path.mkdir(parents=True, exist_ok=True)
+    (path / ".ade").mkdir(exist_ok=True)
+    if not (path / ".ade" / "workspace.json").exists():
+        (path / ".ade" / "workspace.json").write_text(json.dumps({
+            "schema_version": 1, "workspace": str(path), "created_at": now()
+        }, indent=2) + "\n")
+    return path
+
+def start_task(workspace: Path, task_file: Path) -> dict:
+    workspace = init_workspace(workspace)
+    spec = json.loads(task_file.read_text(encoding="utf-8"))
+    if not spec.get("objective") or not spec.get("acceptance_criteria"):
+        raise ValueError("Task requires objective and acceptance_criteria")
+    task = {"schema_version": 1, "id": str(uuid.uuid4()), "objective": spec["objective"],
+            "acceptance_criteria": spec["acceptance_criteria"], "verification_commands": spec.get("verification_commands", []),
+            "status": "planned", "created_at": now(), "updated_at": now(), "steps": [], "evidence": []}
+    save_task(workspace, task)
+    event(workspace, "task_created", task["objective"], task_id=task["id"])
+    return task
+
+def execute(workspace: Path, command: list[str], approved: bool = False, timeout: int = 60) -> dict:
+    workspace = workspace.resolve()
+    task = load_task(workspace)
+    result = run(command, workspace, timeout=timeout, approved=approved)
+    task["steps"].append(result)
+    task["updated_at"] = now()
+    if result["status"] == "completed":
+        task["status"] = "in_progress"
+    elif result["status"] == "approval_required":
+        task["status"] = "waiting_approval"
+    elif result["status"] in {"failed", "timeout"}:
+        task["status"] = "failed"
+    save_task(workspace, task)
+    event(workspace, "tool_result", result["status"], task_id=task["id"], result=result)
+    return result
+
+def verify(workspace: Path, approve: bool = True) -> dict:
+    workspace = workspace.resolve()
+    task = load_task(workspace)
+    checks = []
+    for cmd in task.get("verification_commands", []):
+        result = run(cmd, workspace, timeout=120, approved=approve)
+        checks.append(result)
+        event(workspace, "verification", result["status"], task_id=task["id"], result=result)
+    ok = bool(checks) and all(c.get("status") == "completed" and c.get("exit_code") == 0 for c in checks)
+    task["verification"] = {"status": "passed" if ok else "failed_or_incomplete", "checks": checks, "verified_at": now()}
+    task["status"] = "verified" if ok else "verification_failed"
+    task["updated_at"] = now()
+    task["evidence"] = checks
+    save_task(workspace, task)
+    return task["verification"]
