@@ -25,6 +25,8 @@ def main(argv=None):
             print(json.dumps(start_task(args.workspace, args.task), indent=2))
         elif args.action == "plan":
             print(json.dumps(create_plan(args.workspace), indent=2))
+        elif args.action == "agent":
+            print(json.dumps(run_loop(args.workspace, args.approve, args.iterations), indent=2))
         elif args.action == "exec":
             print(json.dumps(execute(args.workspace, args.command, args.approve_write, args.timeout), indent=2))
         elif args.action == "verify":
