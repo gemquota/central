@@ -15,7 +15,7 @@ def classify(command: list[str]) -> str:
         raise PermissionError(f"Command '{name}' is not on ADE's allowlist")
     if name in READ_COMMANDS:
         # git commands are restricted to observational subcommands.
-        if name == "git" and (len(command) < 2 or command[1] not in {"status", "diff", "log", "show", "rev-parse", "branch"}:
+        if name == "git" and (len(command) < 2 or command[1] not in {"status", "diff", "log", "show", "rev-parse", "branch"}):
             raise PermissionError("Git subcommand is not permitted in prototype")
         return "read"
     return "write"
