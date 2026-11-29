@@ -26,3 +26,14 @@ def test_verification_runs(tmp_path):
     start_task(w, task_file)
     v = verify(w, approve=True)
     assert v["status"] == "passed"
+
+
+def test_execution_artifact_is_saved(tmp_path):
+    w = init_workspace(tmp_path/"ws")
+    task_file = tmp_path/"task.json"
+    task_file.write_text(json.dumps({"objective":"inspect","acceptance_criteria":["works"]}))
+    start_task(w, task_file)
+    result = execute(w, ["pwd"])
+    artifact = w / ".ade" / "artifacts" / "step-0001.json"
+    assert artifact.exists()
+    assert json.loads(artifact.read_text())["status"] == "completed"
