@@ -11,7 +11,7 @@ A deliberately small CLI proof of capability for the Autonomous Development Envi
 - Approval gates for write-capable commands.
 - Evidence capture (stdout/stderr, exit code, duration, git diff/status).
 - Independent verification command(s).
-- OpenAI-compatible structured planning adapter (provider/model/base URL configured by environment variables).\n- Plans are schema-validated, command-allowlisted, persisted as reviewable JSON, and never auto-executed.
+- OpenAI-compatible structured planning adapter (provider/model/base URL configured by environment variables).\n- Plans are schema-validated, command-allowlisted, persisted as reviewable JSON.\n- `apply-plan --approve` executes approved steps sequentially, stops on the first failure, and captures a Git diff.
 
 ## Requirements
 Python 3.11+, no third-party dependencies.
@@ -21,7 +21,7 @@ Python 3.11+, no third-party dependencies.
 python -m ade --help
 python -m ade init ./workspace
 python -m ade run ./workspace task.json
-python -m ade status ./workspace\n\n# Configure ADE_API_KEY, ADE_MODEL (and optionally ADE_BASE_URL), then:\npython -m ade plan ./workspace
+python -m ade status ./workspace\n\n# Configure ADE_API_KEY, ADE_MODEL (and optionally ADE_BASE_URL), then:\npython -m ade plan ./workspace\n\n# Review the saved plan, then explicitly approve its commands:\npython -m ade apply-plan ./workspace --approve
 ```
 
 Task schema example: `examples/task.json`.
