@@ -18,6 +18,8 @@ def validate_patch(patch, workspace):
             p=Path(n)
             if p.is_absolute() or ".." in p.parts or n.startswith(".ade/"): raise ValueError("Unsafe patch path: "+n)
             names.append(n)
+            target=(workspace/p).resolve()
+            if not target.is_relative_to(workspace.resolve()): raise ValueError("Patch path escapes workspace through symlink")
     if not names: raise ValueError("No patch paths found")
     chk=subprocess.run(["git","apply","--check","--whitespace=error"],cwd=workspace,input=patch,text=True,capture_output=True,timeout=15)
     if chk.returncode: raise ValueError("Patch check failed: "+chk.stderr[-2000:])
