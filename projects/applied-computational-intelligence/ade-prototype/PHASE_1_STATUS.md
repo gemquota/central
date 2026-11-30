@@ -9,13 +9,13 @@
 - OpenAI-compatible structured provider adapter configured only through environment variables.
 - Experimental autonomous patch loop with bounded iterations, patch validation, allowlisted tests, retry after rejected patches, and a detached Git worktree.
 - Review diff captures modified and newly created files without staging file contents.
-- Deterministic integration tests reproduce a failure, repair it in the isolated worktree, run tests, verify the original checkout remains unchanged, and exercise rejected-patch retry.
+- Deterministic integration tests reproduce a failure, repair it in the isolated worktree, run model-proposed and task-defined checks, verify the original checkout remains unchanged, exercise rejected-patch retry, and prove that failing independent verification blocks success.
 - Offline provider contract tests cover missing credentials, request construction and malformed response handling.
 
 ## Known limitations and remaining work
 
 - **Not a security sandbox.** Child processes run with the current user's OS permissions. The command allowlist and approval flag are policy controls, not isolation. Do not use against secrets, production systems or untrusted repositories.
-- The agent currently treats passing model-proposed tests as its success condition. This is not yet independent verification of the task's full acceptance criteria.
+- Agent success now requires both model-proposed tests and task-defined verification commands to pass. This is stronger than self-selected tests, but still does not independently evaluate natural-language acceptance criteria.
 - Worktree cleanup is not yet guaranteed on every exceptional exit; failed runs can leave a review worktree behind.
 - No live-model repair has yet been demonstrated against a real repository.
 - No independent human review evidence bundle or polished end-to-end report has been demonstrated.
