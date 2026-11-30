@@ -78,20 +78,20 @@ def test_agent_retries_after_rejected_patch(tmp_path, monkeypatch):
     })
 
     rejected = (
-        "--- a/maths.py\\n"
-        "+++ b/maths.py\\n"
-        "@@ -1,2 +1,2 @@\\n"
-        " def add(a, b):\\n"
-        "-    return a * b\\n"
-        "+    return a + b\\n"
+        "--- a/maths.py\n"
+        "+++ b/maths.py\n"
+        "@@ -1,2 +1,2 @@\n"
+        " def add(a, b):\n"
+        "-    return a * b\n"
+        "+    return a + b\n"
     )
     accepted = (
-        "--- a/maths.py\\n"
-        "+++ b/maths.py\\n"
-        "@@ -1,2 +1,2 @@\\n"
-        " def add(a, b):\\n"
-        "-    return a - b\\n"
-        "+    return a + b\\n"
+        "--- a/maths.py\n"
+        "+++ b/maths.py\n"
+        "@@ -1,2 +1,2 @@\n"
+        " def add(a, b):\n"
+        "-    return a - b\n"
+        "+    return a + b\n"
     )
     answers = iter([
         {"summary": "Attempt with incorrect patch context.", "patch": rejected, "tests": [["pytest", "-q"]]},
@@ -104,8 +104,8 @@ def test_agent_retries_after_rejected_patch(tmp_path, monkeypatch):
         assert len(result["iterations"]) == 2
         assert "Patch check failed" in result["iterations"][0]["patch_error"]
         assert result["iterations"][1]["passed"] is True
-        assert (Path(result["worktree"]) / "maths.py").read_text() == "def add(a, b):\\n    return a + b\\n"
-        assert (workspace / "maths.py").read_text() == "def add(a, b):\\n    return a - b\\n"
+        assert (Path(result["worktree"]) / "maths.py").read_text() == "def add(a, b):\n    return a + b\n"
+        assert (workspace / "maths.py").read_text() == "def add(a, b):\n    return a - b\n"
     finally:
         git(workspace, "worktree", "remove", "--force", result["worktree"])
         git(workspace, "worktree", "prune")
