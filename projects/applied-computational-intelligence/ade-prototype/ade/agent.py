@@ -74,10 +74,14 @@ def run_loop(workspace, approved=False, iterations=3):
         if applied["status"]!="completed":
             history.append({"iteration":i,"summary":answer.get("summary",""),"patch_error":applied["stderr"]}); continue
         checks=[run(cmd,wt,timeout=120,approved=True) for cmd in tests]
-        passed=bool(checks) and all(x["status"]=="completed" and x.get("exit_code")==0 for x in checks)
+        verification_commands=task.get("verification_commands",[])
+        independent=[run(cmd,wt,timeout=120,approved=True) for cmd in verification_commands]
+        tests_passed=bool(checks) and all(x["status"]=="completed" and x.get("exit_code")==0 for x in checks)
+        verification_passed=bool(independent) and all(x["status"]=="completed" and x.get("exit_code")==0 for x in independent)
+        passed=tests_passed and verification_passed
         finaldiff=capture_diff(wt)[-30000:]
-        item={"iteration":i,"summary":answer.get("summary",""),"tests":checks,"passed":passed,"diff":finaldiff}
-        history.append(item); event(workspace,"agent_iteration",item["summary"],iteration=i,passed=passed,tests=checks)
+        item={"iteration":i,"summary":answer.get("summary",""),"tests":checks,"independent_verification":independent,"tests_passed":tests_passed,"verification_passed":verification_passed,"passed":passed,"diff":finaldiff}
+        history.append(item); event(workspace,"agent_iteration",item["summary"],iteration=i,passed=passed,tests=checks,independent_verification=independent)
         if passed:
             result={"status":"tests_passed","iterations":history,"final_diff":finaldiff,"worktree":str(wt)}
             (root(workspace)/"agent-result.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
