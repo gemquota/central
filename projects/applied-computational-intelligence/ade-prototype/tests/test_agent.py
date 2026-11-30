@@ -15,3 +15,14 @@ def test_path_traversal_rejected(tmp_path):
 def test_bad_context_rejected(tmp_path):
  repo(tmp_path)
  with pytest.raises(ValueError): validate_patch("--- a/f.txt\n+++ b/f.txt\n@@ -1 +1 @@\n-nope\n+new\n",tmp_path)
+
+def test_symlink_escape_rejected(tmp_path):
+    workspace=tmp_path/"workspace"
+    workspace.mkdir()
+    repo(workspace)
+    outside=tmp_path/"outside"
+    outside.mkdir()
+    (workspace/"link").symlink_to(outside,target_is_directory=True)
+    patch="--- /dev/null\\n+++ b/link/escape.txt\\n@@ -0,0 +1 @@\\n+escaped\\n"
+    with pytest.raises(ValueError,match="symlink"):
+        validate_patch(patch,workspace)
