@@ -52,40 +52,46 @@ def run_loop(workspace, approved=False, iterations=3):
     (wt/".ade").mkdir(exist_ok=True)
     (wt/".ade"/"task.json").write_text(json.dumps(task,indent=2)+"\n",encoding="utf-8")
     event(workspace,"agent_worktree_created","Isolated review worktree",path=str(wt))
-    for i in range(1,iterations+1):
-        st=run(["git","status","--short"],wt,timeout=20)
-        df=capture_diff(wt)
-        tracked=subprocess.run(["git","ls-files"],cwd=wt,text=True,capture_output=True,timeout=15)
-        files={}
-        for name in tracked.stdout.splitlines()[:80]:
-            p=wt/name
-            if p.is_file() and p.stat().st_size<=20000:
-                try: files[name]=p.read_text(encoding="utf-8")
-                except (UnicodeDecodeError,OSError): pass
-        prompt=json.dumps({"objective":task["objective"],"criteria":task["acceptance_criteria"],"files":files,"status":st.get("stdout",""),"diff":df,"previous_attempts":history[-2:]},ensure_ascii=False)
-        answer=complete_json(SYSTEM,prompt)
-        patch=answer.get("patch",""); tests=answer.get("tests",[])
-        if not isinstance(tests,list) or any(not isinstance(cmd,list) or not all(isinstance(x,str) for x in cmd) for cmd in tests): raise ProviderError("Invalid tests list")
-        for cmd in tests: classify(cmd)
-        try: applied=apply_patch(patch,wt)
-        except (ValueError,subprocess.SubprocessError) as exc:
-            history.append({"iteration":i,"summary":answer.get("summary",""),"patch_error":str(exc)})
-            event(workspace,"agent_iteration","Patch rejected",iteration=i,error=str(exc)); continue
-        if applied["status"]!="completed":
-            history.append({"iteration":i,"summary":answer.get("summary",""),"patch_error":applied["stderr"]}); continue
-        checks=[run(cmd,wt,timeout=120,approved=True) for cmd in tests]
-        verification_commands=task.get("verification_commands",[])
-        independent=[run(cmd,wt,timeout=120,approved=True) for cmd in verification_commands]
-        tests_passed=bool(checks) and all(x["status"]=="completed" and x.get("exit_code")==0 for x in checks)
-        verification_passed=bool(independent) and all(x["status"]=="completed" and x.get("exit_code")==0 for x in independent)
-        passed=tests_passed and verification_passed
-        finaldiff=capture_diff(wt)[-30000:]
-        item={"iteration":i,"summary":answer.get("summary",""),"tests":checks,"independent_verification":independent,"tests_passed":tests_passed,"verification_passed":verification_passed,"passed":passed,"diff":finaldiff}
-        history.append(item); event(workspace,"agent_iteration",item["summary"],iteration=i,passed=passed,tests=checks,independent_verification=independent)
-        if passed:
-            result={"status":"tests_passed","iterations":history,"final_diff":finaldiff,"worktree":str(wt)}
-            (root(workspace)/"agent-result.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
-            return result
-    result={"status":"iteration_limit_reached","iterations":history,"worktree":str(wt)}
-    (root(workspace)/"agent-result.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
-    return result
+    try:
+        for i in range(1,iterations+1):
+            st=run(["git","status","--short"],wt,timeout=20)
+            df=capture_diff(wt)
+            tracked=subprocess.run(["git","ls-files"],cwd=wt,text=True,capture_output=True,timeout=15)
+            files={}
+            for name in tracked.stdout.splitlines()[:80]:
+                p=wt/name
+                if p.is_file() and p.stat().st_size<=20000:
+                    try: files[name]=p.read_text(encoding="utf-8")
+                    except (UnicodeDecodeError,OSError): pass
+            prompt=json.dumps({"objective":task["objective"],"criteria":task["acceptance_criteria"],"files":files,"status":st.get("stdout",""),"diff":df,"previous_attempts":history[-2:]},ensure_ascii=False)
+            answer=complete_json(SYSTEM,prompt)
+            patch=answer.get("patch",""); tests=answer.get("tests",[])
+            if not isinstance(tests,list) or any(not isinstance(cmd,list) or not all(isinstance(x,str) for x in cmd) for cmd in tests): raise ProviderError("Invalid tests list")
+            for cmd in tests: classify(cmd)
+            try: applied=apply_patch(patch,wt)
+            except (ValueError,subprocess.SubprocessError) as exc:
+                history.append({"iteration":i,"summary":answer.get("summary",""),"patch_error":str(exc)})
+                event(workspace,"agent_iteration","Patch rejected",iteration=i,error=str(exc)); continue
+            if applied["status"]!="completed":
+                history.append({"iteration":i,"summary":answer.get("summary",""),"patch_error":applied["stderr"]}); continue
+            checks=[run(cmd,wt,timeout=120,approved=True) for cmd in tests]
+            verification_commands=task.get("verification_commands",[])
+            independent=[run(cmd,wt,timeout=120,approved=True) for cmd in verification_commands]
+            tests_passed=bool(checks) and all(x["status"]=="completed" and x.get("exit_code")==0 for x in checks)
+            verification_passed=bool(independent) and all(x["status"]=="completed" and x.get("exit_code")==0 for x in independent)
+            passed=tests_passed and verification_passed
+            finaldiff=capture_diff(wt)[-30000:]
+            item={"iteration":i,"summary":answer.get("summary",""),"tests":checks,"independent_verification":independent,"tests_passed":tests_passed,"verification_passed":verification_passed,"passed":passed,"diff":finaldiff}
+            history.append(item); event(workspace,"agent_iteration",item["summary"],iteration=i,passed=passed,tests=checks,independent_verification=independent)
+            if passed:
+                result={"status":"tests_passed","iterations":history,"final_diff":finaldiff,"worktree":str(wt)}
+                (root(workspace)/"agent-result.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+                return result
+        result={"status":"iteration_limit_reached","iterations":history,"worktree":str(wt)}
+        (root(workspace)/"agent-result.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
+        return result
+    except Exception:
+        subprocess.run(["git","worktree","remove","--force",str(wt)],cwd=workspace,text=True,capture_output=True,timeout=30)
+        subprocess.run(["git","worktree","prune"],cwd=workspace,text=True,capture_output=True,timeout=30)
+        event(workspace,"agent_worktree_cleanup","Removed worktree after unexpected exception",path=str(wt))
+        raise
