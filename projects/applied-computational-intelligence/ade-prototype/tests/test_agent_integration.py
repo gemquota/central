@@ -43,6 +43,10 @@ def test_agent_repairs_project_in_isolated_worktree(tmp_path, monkeypatch):
         " def add(a, b):\n"
         "-    return a - b\n"
         "+    return a + b\n"
+        "--- /dev/null\n"
+        "+++ b/repair-notes.txt\n"
+        "@@ -0,0 +1 @@\n"
+        "+Created by the repair agent.\n"
     )
     monkeypatch.setattr("ade.agent.complete_json", lambda system, prompt: {
         "summary": "Corrected addition implementation.",
@@ -59,6 +63,8 @@ def test_agent_repairs_project_in_isolated_worktree(tmp_path, monkeypatch):
 
     assert result["status"] == "tests_passed"
     assert result["iterations"][0]["tests"][0]["exit_code"] == 0
+    assert "repair-notes.txt" in result["final_diff"]
+    assert (Path(result["worktree"]) / "repair-notes.txt").read_text() == "Created by the repair agent.\n"
     assert result["worktree"] != str(workspace)
     assert (Path(result["worktree"]) / "maths.py").read_text() == "def add(a, b):\n    return a + b\n"
     assert (workspace / "maths.py").read_text(encoding="utf-8") == original
