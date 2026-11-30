@@ -292,3 +292,23 @@ No secret values are committed. See BACKEND_SETUP.md for the exact server enviro
 - Message action buttons remain on one horizontal row on mobile and desktop; the row scrolls horizontally when it exceeds the available width.
 - Each action starts compact and icon-only. Tapping an action expands that button to show its accessible name; tapping another action collapses the previous one in the same row.
 - Expansion is touch-driven and does not depend on hover.
+
+
+## Operational checkpoint — 2026-11-30
+
+### Phase B credential setup
+- `TRIO_DAYNE_TOKEN`, `TRIO_GANG_TOKEN`, and `TRIO_CHATGPT_TOKEN` have been configured as encrypted Vercel project environment variables for Production and Preview.
+- The ChatGPT identity token was rotated after being disclosed in chat. Treat the replacement as a credential: enter it into the ChatGPT client configuration only; do not commit it or place it in the spec.
+- Production redeployment after initial token configuration reported READY. A second redeployment is required after the ChatGPT token rotation so the deployment receives the rotated value.
+- `CENTRAL_GITHUB_TOKEN` is currently visible in the Vercel Shared variables area, but the project-level environment listing does not show it linked. It must be linked to `central-trio-chat` for Production (and Preview if desired).
+- **Operational status: NOT YET VERIFIED.** The identity secrets exist in Vercel, but authenticated API round-trip testing has not been completed. Without the GitHub credential linked to the project, API persistence is expected to fail even if identity-token authentication succeeds.
+- The frontend uses Settings → Shared API endpoint (`/api/trio`) and Identity API token (stored locally on that device), then Test / connect. Tokens are not automatically delivered to browser clients by the server.
+
+### Current production deployment checkpoint
+- Project: `central-trio-chat` in Vercel team `gemquota's projects`.
+- Production alias: https://central-trio-chat.vercel.app
+- Latest deployment inspected during this checkpoint: READY; deployment ID `dpl_4UwSUdM2SudnRN3F5NLcKRB2zoVk`.
+- Live readiness confirms deployment status only. It does **not** prove authenticated conversation creation, message persistence, cross-client sync, or that the GitHub credential is linked.
+
+### Security note
+- Never expose identity tokens in public source, commits, screenshots, or shared logs. If a token appears in chat or another exposed location, rotate it and update the corresponding client-local token configuration.
