@@ -2,7 +2,6 @@ import json
 import subprocess
 from pathlib import Path
 
-import pytest
 
 from ade.agent import run_loop
 from ade.engine import init_workspace
@@ -18,9 +17,9 @@ def make_task_repo(path: Path):
     git(path, "init")
     git(path, "config", "user.email", "ade-test@example.com")
     git(path, "config", "user.name", "ADE Integration Test")
-    (path / "maths.py").write_text("def add(a, b):\\n    return a - b\\n", encoding="utf-8")
+    (path / "maths.py").write_text("def add(a, b):\n    return a - b\n", encoding="utf-8")
     (path / "test_maths.py").write_text(
-        "from maths import add\\n\\ndef test_add():\\n    assert add(2, 3) == 5\\n",
+        "from maths import add\n\ndef test_add():\n    assert add(2, 3) == 5\n",
         encoding="utf-8",
     )
     git(path, "add", ".")
@@ -38,12 +37,12 @@ def test_agent_repairs_project_in_isolated_worktree(tmp_path, monkeypatch):
     })
 
     patch = (
-        "--- a/maths.py\\n"
-        "+++ b/maths.py\\n"
-        "@@ -1,2 +1,2 @@\\n"
-        " def add(a, b):\\n"
-        "-    return a - b\\n"
-        "+    return a + b\\n"
+        "--- a/maths.py\n"
+        "+++ b/maths.py\n"
+        "@@ -1,2 +1,2 @@\n"
+        " def add(a, b):\n"
+        "-    return a - b\n"
+        "+    return a + b\n"
     )
     monkeypatch.setattr("ade.agent.complete_json", lambda system, prompt: {
         "summary": "Corrected addition implementation.",
@@ -58,7 +57,7 @@ def test_agent_repairs_project_in_isolated_worktree(tmp_path, monkeypatch):
     assert result["status"] == "tests_passed"
     assert result["iterations"][0]["tests"][0]["exit_code"] == 0
     assert result["worktree"] != str(workspace)
-    assert (Path(result["worktree"]) / "maths.py").read_text() == "def add(a, b):\\n    return a + b\\n"
+    assert (Path(result["worktree"]) / "maths.py").read_text() == "def add(a, b):\n    return a + b\n"
     assert (workspace / "maths.py").read_text(encoding="utf-8") == original
     assert git(workspace, "rev-parse", "HEAD").stdout.strip() == original_head
     assert not git(workspace, "status", "--porcelain").stdout.strip()
