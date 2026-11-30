@@ -1,0 +1,14 @@
+{
+  "objective": "Fix calculator.add so it correctly adds two integers. It currently subtracts them.",
+  "acceptance_criteria": [
+    "Both provided tests pass",
+    "The implementation performs addition, not subtraction",
+    "Keep the change minimal"
+  ],
+  "verification_commands": [
+    [
+      "pytest",
+      "-q"
+    ]
+  ]
+}
