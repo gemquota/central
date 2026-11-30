@@ -66,3 +66,46 @@ def test_agent_repairs_project_in_isolated_worktree(tmp_path, monkeypatch):
     git(workspace, "worktree", "prune")
     saved = json.loads((workspace / ".ade" / "agent-result.json").read_text())
     assert saved["status"] == "tests_passed"
+
+
+def test_agent_retries_after_rejected_patch(tmp_path, monkeypatch):
+    workspace = make_task_repo(tmp_path / "retry-project")
+    init_workspace(workspace)
+    save_task(workspace, {
+        "objective": "Fix the add function.",
+        "acceptance_criteria": ["addition works"],
+        "verification_commands": [["pytest", "-q"]],
+    })
+
+    rejected = (
+        "--- a/maths.py\\n"
+        "+++ b/maths.py\\n"
+        "@@ -1,2 +1,2 @@\\n"
+        " def add(a, b):\\n"
+        "-    return a * b\\n"
+        "+    return a + b\\n"
+    )
+    accepted = (
+        "--- a/maths.py\\n"
+        "+++ b/maths.py\\n"
+        "@@ -1,2 +1,2 @@\\n"
+        " def add(a, b):\\n"
+        "-    return a - b\\n"
+        "+    return a + b\\n"
+    )
+    answers = iter([
+        {"summary": "Attempt with incorrect patch context.", "patch": rejected, "tests": [["pytest", "-q"]]},
+        {"summary": "Corrected patch context and implementation.", "patch": accepted, "tests": [["pytest", "-q"]]},
+    ])
+    monkeypatch.setattr("ade.agent.complete_json", lambda system, prompt: next(answers))
+    result = run_loop(workspace, approved=True, iterations=2)
+    try:
+        assert result["status"] == "tests_passed"
+        assert len(result["iterations"]) == 2
+        assert "Patch check failed" in result["iterations"][0]["patch_error"]
+        assert result["iterations"][1]["passed"] is True
+        assert (Path(result["worktree"]) / "maths.py").read_text() == "def add(a, b):\\n    return a + b\\n"
+        assert (workspace / "maths.py").read_text() == "def add(a, b):\\n    return a - b\\n"
+    finally:
+        git(workspace, "worktree", "remove", "--force", result["worktree"])
+        git(workspace, "worktree", "prune")
