@@ -53,3 +53,39 @@ This is a development prototype, not a hardened sandbox. Commands execute as the
 
 ## Phase 1 gate
 A real repository task must be completed with a reviewed patch, passing tests, and captured evidence. This initial prototype does not claim that gate has been passed.
+
+## Live-model smoke test
+
+A tiny deliberately broken Python project is included at `examples/live-smoke/`. Use a disposable clone/copy and configure your provider locally.
+
+```sh
+# From the ADE prototype directory
+python -m pip install -e .
+
+# Prepare a clean, throwaway Git repo with the fixture
+mkdir -p /tmp/ade-live-smoke
+cp examples/live-smoke/* /tmp/ade-live-smoke/
+cd /tmp/ade-live-smoke
+git init
+git config user.name "ADE Smoke Test"
+git config user.email "ade-smoke@example.invalid"
+printf '.ade/\n.pytest_cache/\n__pycache__/\n*.pyc\n' > .gitignore
+git add .
+git commit -m "Create reproducible arithmetic bug"
+
+# Confirm the bug exists before starting
+pytest -q  # expected to fail
+
+# Configure provider settings in this shell only (do not save them to files or commit)
+export ADE_API_KEY='your-provider-key'
+export ADE_MODEL='your-model'
+# Optional: export ADE_BASE_URL='https://api.openai.com/v1'
+
+ade init .
+ade run . /path/to/ade-prototype/examples/live-smoke/task.json
+ade agent . --approve --iterations 3
+```
+
+The agent operates in a detached worktree. Inspect the returned `worktree` path and `final_diff`; the original checkout should remain unchanged. Run the independent verification again in that worktree. Remove the worktree after review using `git worktree remove --force <path>`, then `git worktree prune`.
+
+**Caution:** this prototype is not a security sandbox. It executes child processes as your current user. Only run on a disposable test repository with no secrets or production access.
