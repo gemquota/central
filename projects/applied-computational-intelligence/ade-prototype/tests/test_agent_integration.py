@@ -132,12 +132,12 @@ def test_agent_does_not_accept_when_independent_verification_fails(tmp_path, mon
         "verification_commands": [["python", "-c", "raise SystemExit(1)"]],
     })
     patch = (
-        "--- a/maths.py\\n"
-        "+++ b/maths.py\\n"
-        "@@ -1,2 +1,2 @@\\n"
-        " def add(a, b):\\n"
-        "-    return a - b\\n"
-        "+    return a + b\\n"
+        "--- a/maths.py\n"
+        "+++ b/maths.py\n"
+        "@@ -1,2 +1,2 @@\n"
+        " def add(a, b):\n"
+        "-    return a - b\n"
+        "+    return a + b\n"
     )
     monkeypatch.setattr("ade.agent.complete_json", lambda system, prompt: {
         "summary": "Fixes arithmetic.", "patch": patch, "tests": [["pytest", "-q"]],
