@@ -16,7 +16,7 @@
 
 - **Not a security sandbox.** Child processes run with the current user's OS permissions. The command allowlist and approval flag are policy controls, not isolation. Do not use against secrets, production systems or untrusted repositories.
 - Agent success now requires both model-proposed tests and task-defined verification commands to pass. This is stronger than self-selected tests, but still does not independently evaluate natural-language acceptance criteria.
-- Worktree cleanup is not yet guaranteed on every exceptional exit; failed runs can leave a review worktree behind.
+- Unexpected exceptions trigger worktree cleanup and pruning. Successful runs and ordinary iteration-limit failures intentionally retain the worktree for human review; the caller must remove it after review.
 - No live-model repair has yet been demonstrated against a real repository.
 - No independent human review evidence bundle or polished end-to-end report has been demonstrated.
 - The prototype remains inside the Central programme repository. It should move to a dedicated ADE repository when repository creation is available.
