@@ -21,9 +21,11 @@ Roadmap gates are capability-based. Dates and percentage-complete estimates are 
 ### Gate
 Complete a bounded issue in a real repository: reproduce/understand, change, test, verify, produce patch and evidence. A human reviews the result.
 
-**Current checkpoint (2026-11-30):** ADE's mock-provider integration tests reproduce a failure, apply a repair in an isolated worktree, run model-proposed tests plus task-defined independent verification, capture both modified and newly created files in the diff, verify the original checkout remains unchanged, exercise retry after a rejected patch, reject success when independent verification fails, and test worktree cleanup after provider exceptions. Patch path traversal and symlink escape protections have regression coverage. Provider request/response contract is tested offline. Latest CI passed on checkpoint commit `988612a90264efa07f3008de8d9432ff6c55b626` (23 tests); subsequent test-fixture-only cleanup commit is awaiting a fresh workflow result. The live-model, real-repository gate remains outstanding. Prototype is not an OS sandbox; worktree isolation protects the original checkout but does not constrain child process permissions.
+**Current checkpoint (2026-12-01):** ADE mock-provider integration coverage includes repair in an isolated worktree, model-proposed tests plus independent verification, new-file diff capture, original-checkout isolation, rejected-patch retry, verification-failure gating, and exception cleanup. Patch traversal and symlink escape checks and offline provider contract tests are included. The cited CI run `46407595977` is confirmed successful (job and all steps completed). Live-model repair in a real repository remains untested pending user-supplied provider credentials. Successful/iteration-limited worktrees are retained for human review; unexpected-exception worktrees are cleaned up. ADE is not an OS sandbox.
 
 ## Phase 2 — GCE proof of capability
+**Current checkpoint (2026-12-01):** Phase 2 has started. Initial status and architecture docs are committed. Browser WebGPU is the provisional target, to be validated on actual devices; no capability or benchmark claims yet.
+
 ### MVP scope
 - Select a target platform and supported GPU path based on actual device tests.
 - Minimal compute API and resident buffers.
