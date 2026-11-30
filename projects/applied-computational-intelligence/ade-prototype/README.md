@@ -15,7 +15,7 @@ A deliberately small CLI proof of capability for the Autonomous Development Envi
 - Plans are schema-validated, command-allowlisted, persisted as reviewable JSON.
 - `apply-plan --approve` executes approved steps sequentially, stops on the first failure, and captures a Git diff.
 - Experimental `agent --approve` proposes patches, validates them with `git apply --check`, applies them, runs model-proposed allowlisted tests, and retries up to three iterations.
-- CI includes a deterministic mock-provider integration test that repairs an intentionally broken project in a detached worktree, runs its tests, and verifies the original checkout remains unchanged.
+- CI includes deterministic agent-loop tests: reproduce a failing project, repair it in a detached worktree, run tests, capture newly created files in the review diff, verify the original checkout is unchanged, and retry after a rejected patch. Provider request/response contract tests run without network access.
 
 ## Requirements
 Python 3.11+, no third-party dependencies.
