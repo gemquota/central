@@ -25,6 +25,14 @@ def validate_patch(patch, workspace):
     check=subprocess.run(["git","apply","--check","--whitespace=error"],cwd=workspace,input=patch,text=True,capture_output=True,timeout=15)
     if check.returncode: raise ValueError("Patch check failed: "+check.stderr[-2000:])
 
+def capture_diff(workspace):
+    """Include newly created files in the review diff without staging their contents."""
+    untracked=subprocess.run(["git","ls-files","--others","--exclude-standard","-z"],cwd=workspace,text=True,capture_output=True,timeout=15,check=True).stdout
+    paths=[p for p in untracked.split("\\0") if p]
+    if paths:
+        subprocess.run(["git","add","-N","--",*paths],cwd=workspace,timeout=15,check=True,capture_output=True)
+    return subprocess.run(["git","diff"],cwd=workspace,text=True,capture_output=True,timeout=20,check=True).stdout
+
 def apply_patch(patch, workspace):
     validate_patch(patch,workspace)
     proc=subprocess.run(["git","apply","--whitespace=error"],cwd=workspace,input=patch,text=True,capture_output=True,timeout=15)
@@ -46,7 +54,7 @@ def run_loop(workspace, approved=False, iterations=3):
     event(workspace,"agent_worktree_created","Isolated review worktree",path=str(wt))
     for i in range(1,iterations+1):
         st=run(["git","status","--short"],wt,timeout=20)
-        df=run(["git","diff"],wt,timeout=20)
+        df=capture_diff(wt)
         tracked=subprocess.run(["git","ls-files"],cwd=wt,text=True,capture_output=True,timeout=15)
         files={}
         for name in tracked.stdout.splitlines()[:80]:
@@ -67,7 +75,7 @@ def run_loop(workspace, approved=False, iterations=3):
             history.append({"iteration":i,"summary":answer.get("summary",""),"patch_error":applied["stderr"]}); continue
         checks=[run(cmd,wt,timeout=120,approved=True) for cmd in tests]
         passed=bool(checks) and all(x["status"]=="completed" and x.get("exit_code")==0 for x in checks)
-        finaldiff=subprocess.run(["git","diff"],cwd=wt,text=True,capture_output=True,timeout=15).stdout[-30000:]
+        finaldiff=capture_diff(wt)[-30000:]
         item={"iteration":i,"summary":answer.get("summary",""),"tests":checks,"passed":passed,"diff":finaldiff}
         history.append(item); event(workspace,"agent_iteration",item["summary"],iteration=i,passed=passed,tests=checks)
         if passed:
