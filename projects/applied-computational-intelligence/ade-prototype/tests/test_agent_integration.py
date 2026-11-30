@@ -103,7 +103,7 @@ def test_agent_retries_after_rejected_patch(tmp_path, monkeypatch):
     monkeypatch.setattr("ade.agent.complete_json", lambda system, prompt: next(answers))
     result = run_loop(workspace, approved=True, iterations=2)
     try:
-        assert result["status"] == "tests_passed"
+        assert result["status"] == "tests_passed", result
         assert len(result["iterations"]) == 2
         assert "Patch check failed" in result["iterations"][0]["patch_error"]
         assert result["iterations"][1]["passed"] is True
