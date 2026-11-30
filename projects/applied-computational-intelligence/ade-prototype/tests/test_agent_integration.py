@@ -1,0 +1,70 @@
+import json
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from ade.agent import run_loop
+from ade.engine import init_workspace
+from ade.store import save_task
+
+
+def git(cwd, *args):
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True, text=True)
+
+
+def make_task_repo(path: Path):
+    path.mkdir()
+    git(path, "init")
+    git(path, "config", "user.email", "ade-test@example.com")
+    git(path, "config", "user.name", "ADE Integration Test")
+    (path / "maths.py").write_text("def add(a, b):\\n    return a - b\\n", encoding="utf-8")
+    (path / "test_maths.py").write_text(
+        "from maths import add\\n\\ndef test_add():\\n    assert add(2, 3) == 5\\n",
+        encoding="utf-8",
+    )
+    git(path, "add", ".")
+    git(path, "commit", "-m", "Create intentionally broken project")
+    return path
+
+
+def test_agent_repairs_project_in_isolated_worktree(tmp_path, monkeypatch):
+    workspace = make_task_repo(tmp_path / "project")
+    init_workspace(workspace)
+    save_task(workspace, {
+        "objective": "Fix add() so it adds numbers rather than subtracting them.",
+        "acceptance_criteria": ["test_add passes"],
+        "verification_commands": [["pytest", "-q"]],
+    })
+
+    patch = (
+        "--- a/maths.py\\n"
+        "+++ b/maths.py\\n"
+        "@@ -1,2 +1,2 @@\\n"
+        " def add(a, b):\\n"
+        "-    return a - b\\n"
+        "+    return a + b\\n"
+    )
+    monkeypatch.setattr("ade.agent.complete_json", lambda system, prompt: {
+        "summary": "Corrected addition implementation.",
+        "patch": patch,
+        "tests": [["pytest", "-q"]],
+    })
+
+    original = (workspace / "maths.py").read_text(encoding="utf-8")
+    original_head = git(workspace, "rev-parse", "HEAD").stdout.strip()
+    result = run_loop(workspace, approved=True, iterations=1)
+
+    assert result["status"] == "tests_passed"
+    assert result["iterations"][0]["tests"][0]["exit_code"] == 0
+    assert result["worktree"] != str(workspace)
+    assert (Path(result["worktree"]) / "maths.py").read_text() == "def add(a, b):\\n    return a + b\\n"
+    assert (workspace / "maths.py").read_text(encoding="utf-8") == original
+    assert git(workspace, "rev-parse", "HEAD").stdout.strip() == original_head
+    assert not git(workspace, "status", "--porcelain").stdout.strip()
+
+    # Clean up the detached worktree created by this integration test.
+    git(workspace, "worktree", "remove", "--force", result["worktree"])
+    git(workspace, "worktree", "prune")
+    saved = json.loads((workspace / ".ade" / "agent-result.json").read_text())
+    assert saved["status"] == "tests_passed"
