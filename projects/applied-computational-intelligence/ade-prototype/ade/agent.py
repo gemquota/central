@@ -28,7 +28,7 @@ def validate_patch(patch, workspace):
 def capture_diff(workspace):
     """Include newly created files in the review diff without staging their contents."""
     untracked=subprocess.run(["git","ls-files","--others","--exclude-standard","-z"],cwd=workspace,text=True,capture_output=True,timeout=15,check=True).stdout
-    paths=[p for p in untracked.split("\\0") if p]
+    paths=[p for p in untracked.split("\0") if p]
     if paths:
         subprocess.run(["git","add","-N","--",*paths],cwd=workspace,timeout=15,check=True,capture_output=True)
     return subprocess.run(["git","diff"],cwd=workspace,text=True,capture_output=True,timeout=20,check=True).stdout
