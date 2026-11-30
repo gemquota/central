@@ -1,6 +1,6 @@
 # Applied Computational Intelligence
 
-**Status:** Proposed programme / Phase 0 underway  
+**Status:** Phase 1 underway, ADE proof-of-capability  
 **Owner:** gemquota  
 **Purpose:** Build a coherent portfolio of independently useful AI engineering, computational, intelligence, and simulation systems that reinforce one another through stable interfaces.
 
@@ -56,4 +56,4 @@ This programme documentation lives in Central under `projects/applied-computatio
 
 ## Current phase
 
-**Phase 0.** Documentation and architecture decisions are being established. No foundation is yet implemented under this programme. Existing projects may be evaluated as reusable prior art, but reuse must be justified by inspection and compatibility, not assumed.
+**Phase 1: ADE proof-of-capability.** Programme documentation and architecture are established. ADE has a CLI prototype with task/plan execution, an approval-gated patch loop, isolated Git worktrees, provider contract tests, and CI-tested mock repair/retry flows. The real-task gate remains open: a live model must repair a bounded repository issue with reviewed patch and evidence. Existing projects may be evaluated as reusable prior art, but reuse must be justified by inspection and compatibility, not assumed.
