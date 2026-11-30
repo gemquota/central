@@ -63,6 +63,8 @@ def test_agent_repairs_project_in_isolated_worktree(tmp_path, monkeypatch):
 
     assert result["status"] == "tests_passed"
     assert result["iterations"][0]["tests"][0]["exit_code"] == 0
+    assert result["iterations"][0]["independent_verification"][0]["exit_code"] == 0
+    assert result["iterations"][0]["verification_passed"] is True
     assert "repair-notes.txt" in result["final_diff"]
     assert (Path(result["worktree"]) / "repair-notes.txt").read_text() == "Created by the repair agent.\n"
     assert result["worktree"] != str(workspace)
@@ -115,6 +117,37 @@ def test_agent_retries_after_rejected_patch(tmp_path, monkeypatch):
         assert result["iterations"][1]["passed"] is True
         assert (Path(result["worktree"]) / "maths.py").read_text() == "def add(a, b):\n    return a + b\n"
         assert (workspace / "maths.py").read_text() == "def add(a, b):\n    return a - b\n"
+    finally:
+        git(workspace, "worktree", "remove", "--force", result["worktree"])
+        git(workspace, "worktree", "prune")
+
+
+def test_agent_does_not_accept_when_independent_verification_fails(tmp_path, monkeypatch):
+    workspace = make_task_repo(tmp_path / "verify-project")
+    init_workspace(workspace)
+    save_task(workspace, {
+        "objective": "Fix addition.",
+        "acceptance_criteria": ["addition works"],
+        "verification_commands": [["python", "-c", "raise SystemExit(1)"]],
+    })
+    patch = (
+        "--- a/maths.py\\n"
+        "+++ b/maths.py\\n"
+        "@@ -1,2 +1,2 @@\\n"
+        " def add(a, b):\\n"
+        "-    return a - b\\n"
+        "+    return a + b\\n"
+    )
+    monkeypatch.setattr("ade.agent.complete_json", lambda system, prompt: {
+        "summary": "Fixes arithmetic.", "patch": patch, "tests": [["pytest", "-q"]],
+    })
+    result = run_loop(workspace, approved=True, iterations=1)
+    try:
+        assert result["status"] == "iteration_limit_reached"
+        attempt = result["iterations"][0]
+        assert attempt["tests_passed"] is True
+        assert attempt["verification_passed"] is False
+        assert attempt["passed"] is False
     finally:
         git(workspace, "worktree", "remove", "--force", result["worktree"])
         git(workspace, "worktree", "prune")
