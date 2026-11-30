@@ -23,6 +23,6 @@ def test_symlink_escape_rejected(tmp_path):
     outside=tmp_path/"outside"
     outside.mkdir()
     (workspace/"link").symlink_to(outside,target_is_directory=True)
-    patch="--- /dev/null\\n+++ b/link/escape.txt\\n@@ -0,0 +1 @@\\n+escaped\\n"
+    patch="--- /dev/null\n+++ b/link/escape.txt\n@@ -0,0 +1 @@\n+escaped\n"
     with pytest.raises(ValueError,match="symlink"):
         validate_patch(patch,workspace)
