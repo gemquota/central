@@ -1,5 +1,6 @@
 import json
 import subprocess
+import pytest
 from pathlib import Path
 
 from ade.agent import run_loop
@@ -151,3 +152,21 @@ def test_agent_does_not_accept_when_independent_verification_fails(tmp_path, mon
     finally:
         git(workspace, "worktree", "remove", "--force", result["worktree"])
         git(workspace, "worktree", "prune")
+
+ 
+def test_agent_cleans_worktree_on_provider_exception(tmp_path, monkeypatch):
+    workspace = make_task_repo(tmp_path / "exception-project")
+    init_workspace(workspace)
+    save_task(workspace, {
+        "objective": "Fix addition.",
+        "acceptance_criteria": ["addition works"],
+        "verification_commands": [["pytest", "-q"]],
+    })
+    def fail_provider(system, prompt):
+        raise RuntimeError("synthetic provider failure")
+    monkeypatch.setattr("ade.agent.complete_json", fail_provider)
+    with pytest.raises(RuntimeError, match="synthetic provider failure"):
+        run_loop(workspace, approved=True, iterations=1)
+    worktrees = git(workspace, "worktree", "list", "--porcelain").stdout
+    assert str(workspace) in worktrees
+    assert "ade-worktree-" not in worktrees
