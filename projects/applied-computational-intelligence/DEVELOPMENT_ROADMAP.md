@@ -21,6 +21,8 @@ Roadmap gates are capability-based. Dates and percentage-complete estimates are 
 ### Gate
 Complete a bounded issue in a real repository: reproduce/understand, change, test, verify, produce patch and evidence. A human reviews the result.
 
+**Current checkpoint (2026-11-30):** ADE's mock-provider integration tests reproduce a failure, apply a repair in an isolated worktree, run tests, capture both modified and newly created files in the diff, verify the original checkout remains unchanged, and exercise retry after a rejected patch. OpenAI-compatible provider request/response contract is tested offline. CI is green. The live-model, real-repository gate remains outstanding.
+
 ## Phase 2 — GCE proof of capability
 ### MVP scope
 - Select a target platform and supported GPU path based on actual device tests.
