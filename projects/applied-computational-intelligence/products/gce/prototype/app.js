@@ -3,7 +3,7 @@ const countEl=document.querySelector("#count"), strengthEl=document.querySelecto
 const pauseBtn=document.querySelector("#pause"), resetBtn=document.querySelector("#reset");
 const log=(s)=>status.textContent=s;
 if(!navigator.gpu){log("WebGPU unavailable. Use a supported browser/device with WebGPU enabled.");throw new Error("WebGPU unavailable")}
-let adapter,device,context,format,pipeline,computePipeline,buffer,count=512,paused=false,last=0,frames=0,fps=0;
+let adapter,device,context,format,pipeline,computePipeline,buffer,count=512,paused=false,last=0,frames=0,fps=0,reportAt=0;
 const computeWGSL=`
 struct Particle { pos: vec2f, vel: vec2f };
 struct Params { count:u32, dt:f32, strength:f32, pad:f32 };
@@ -56,11 +56,11 @@ function createPipelines(){
  computePipeline=device.createComputePipeline({layout:"auto",compute:{module:cmod,entryPoint:"main"}});
  pipeline=device.createRenderPipeline({layout:"auto",vertex:{module:rmod,entryPoint:"vs"},fragment:{module:rmod,entryPoint:"fs",targets:[{format}]},primitive:{topology:"triangle-list"}});
 }
-const paramsBuffer=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});
+const paramsBuffer=device.createBuffer({size:16,usage:GPUBufferUsage.UNIFORM|GPUBufferUsage.COPY_DST});\nconst paramsBytes=new ArrayBuffer(16),paramsU32=new Uint32Array(paramsBytes),paramsF32=new Float32Array(paramsBytes);
 function frame(now){
  if(!paused){
   const dt=Math.min((now-last)/1000||0.016,0.033);last=now;
-  const params=new Float32Array([count,dt,Number(strengthEl.value)/100,0]);device.queue.writeBuffer(paramsBuffer,0,params);
+  paramsU32[0]=count;paramsF32[1]=dt;paramsF32[2]=Number(strengthEl.value)/100;paramsF32[3]=0;device.queue.writeBuffer(paramsBuffer,0,paramsBytes);
   const encoder=device.createCommandEncoder();const cpass=encoder.beginComputePass();
   cpass.setPipeline(computePipeline);cpass.setBindGroup(0,device.createBindGroup({layout:computePipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer}},{binding:1,resource:{buffer:paramsBuffer}}]}));
   cpass.dispatchWorkgroups(Math.ceil(count/64));cpass.end();
@@ -68,7 +68,7 @@ function frame(now){
   rpass.setPipeline(pipeline);rpass.setBindGroup(0,device.createBindGroup({layout:pipeline.getBindGroupLayout(0),entries:[{binding:0,resource:{buffer}}]}));
   rpass.draw(6,count);rpass.end();device.queue.submit([encoder.finish()]);
  }
- frames++;if(now-last>=1000){fps=frames;frames=0;last=now;}
+ frames++;if(now-reportAt>=1000){fps=frames;frames=0;reportAt=now;status.textContent=`GPU compute+render active\\nParticles: ${count} | FPS: ${fps} | Strength: ${strengthEl.value}%\\nAdapter: ${JSON.stringify(adapter.info??{})}`;}
  requestAnimationFrame(frame);
 }
 function resize(){const dpr=Math.min(device.limits.maxTextureDimension2D,window.devicePixelRatio||1);canvas.width=Math.max(1,Math.floor(canvas.clientWidth*dpr));canvas.height=Math.max(1,Math.floor(canvas.clientHeight*dpr));}
