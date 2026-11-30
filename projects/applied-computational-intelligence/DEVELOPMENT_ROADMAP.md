@@ -21,7 +21,7 @@ Roadmap gates are capability-based. Dates and percentage-complete estimates are 
 ### Gate
 Complete a bounded issue in a real repository: reproduce/understand, change, test, verify, produce patch and evidence. A human reviews the result.
 
-**Current checkpoint (2026-11-30):** ADE's mock-provider integration tests reproduce a failure, apply a repair in an isolated worktree, run tests, capture both modified and newly created files in the diff, verify the original checkout remains unchanged, and exercise retry after a rejected patch. OpenAI-compatible provider request/response contract is tested offline. CI is green. The live-model, real-repository gate remains outstanding.
+**Current checkpoint (2026-11-30):** ADE's mock-provider integration tests reproduce a failure, apply a repair in an isolated worktree, run model-proposed tests plus task-defined independent verification, capture both modified and newly created files in the diff, verify the original checkout remains unchanged, exercise retry after a rejected patch, reject success when independent verification fails, and test worktree cleanup after provider exceptions. Patch path traversal and symlink escape protections have regression coverage. Provider request/response contract is tested offline. Latest CI passed on checkpoint commit `988612a90264efa07f3008de8d9432ff6c55b626` (23 tests); subsequent test-fixture-only cleanup commit is awaiting a fresh workflow result. The live-model, real-repository gate remains outstanding. Prototype is not an OS sandbox; worktree isolation protects the original checkout but does not constrain child process permissions.
 
 ## Phase 2 — GCE proof of capability
 ### MVP scope
