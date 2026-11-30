@@ -62,7 +62,7 @@ def run_loop(workspace, approved=False, iterations=3):
             if p.is_file() and p.stat().st_size<=20000:
                 try: files[name]=p.read_text(encoding="utf-8")
                 except (UnicodeDecodeError,OSError): pass
-        prompt=json.dumps({"objective":task["objective"],"criteria":task["acceptance_criteria"],"files":files,"status":st.get("stdout",""),"diff":df.get("stdout",""),"previous_attempts":history[-2:]},ensure_ascii=False)
+        prompt=json.dumps({"objective":task["objective"],"criteria":task["acceptance_criteria"],"files":files,"status":st.get("stdout",""),"diff":df,"previous_attempts":history[-2:]},ensure_ascii=False)
         answer=complete_json(SYSTEM,prompt)
         patch=answer.get("patch",""); tests=answer.get("tests",[])
         if not isinstance(tests,list) or any(not isinstance(cmd,list) or not all(isinstance(x,str) for x in cmd) for cmd in tests): raise ProviderError("Invalid tests list")
