@@ -50,6 +50,9 @@ def test_agent_repairs_project_in_isolated_worktree(tmp_path, monkeypatch):
         "tests": [["pytest", "-q"]],
     })
 
+    baseline = subprocess.run(["pytest", "-q"], cwd=workspace, capture_output=True, text=True)
+    assert baseline.returncode != 0, "The fixture bug must fail before the agent repairs it"
+
     original = (workspace / "maths.py").read_text(encoding="utf-8")
     original_head = git(workspace, "rev-parse", "HEAD").stdout.strip()
     result = run_loop(workspace, approved=True, iterations=1)
