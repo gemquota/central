@@ -11,7 +11,7 @@ A deliberately small CLI proof of capability for the Autonomous Development Envi
 - Approval gates for write-capable commands.
 - Evidence capture (stdout/stderr, exit code, duration, git diff/status).
 - Independent verification command(s).
-- OpenAI-compatible structured planning adapter (provider/model/base URL configured by environment variables).\n- Plans are schema-validated, command-allowlisted, persisted as reviewable JSON.\n- `apply-plan --approve` executes approved steps sequentially, stops on the first failure, and captures a Git diff.\n- Experimental `agent --approve` proposes patches, validates them with `git apply --check`, applies them, runs model-proposed allowlisted tests, and retries up to three iterations.
+- OpenAI-compatible structured planning adapter (provider/model/base URL configured by environment variables).\n- Plans are schema-validated, command-allowlisted, persisted as reviewable JSON.\n- `apply-plan --approve` executes approved steps sequentially, stops on the first failure, and captures a Git diff.\n- Experimental `agent --approve` proposes patches, validates them with `git apply --check`, applies them, runs model-proposed allowlisted tests, and retries up to three iterations.\n- CI includes a deterministic mock-provider integration test that repairs an intentionally broken project in a detached worktree, runs its tests, and verifies the original checkout remains unchanged.
 
 ## Requirements
 Python 3.11+, no third-party dependencies.
