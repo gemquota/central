@@ -24,7 +24,7 @@ Complete a bounded issue in a real repository: reproduce/understand, change, tes
 **Current checkpoint (2026-12-01):** ADE mock-provider integration coverage includes repair in an isolated worktree, model-proposed tests plus independent verification, new-file diff capture, original-checkout isolation, rejected-patch retry, verification-failure gating, and exception cleanup. Patch traversal and symlink escape checks and offline provider contract tests are included. The cited CI run `46407595977` is confirmed successful (job and all steps completed). Live-model repair in a real repository remains untested pending user-supplied provider credentials. Successful/iteration-limited worktrees are retained for human review; unexpected-exception worktrees are cleaned up. ADE is not an OS sandbox.
 
 ## Phase 2 — GCE proof of capability
-**Current checkpoint (2026-12-01):** Phase 2 has started. Initial status and architecture docs are committed. Browser WebGPU is the provisional target, to be validated on actual devices; no capability or benchmark claims yet.
+**Current checkpoint (2026-12-01):** Phase 2 has started. Browser WebGPU is the provisional target. An initial static prototype now contains a GPU-resident particle compute update and render pipeline using ping-pong buffers, basic controls, device diagnostics and FPS display. It is not yet shader-compiled or hardware-validated; correctness, performance and device compatibility are unproven.
 
 ### MVP scope
 - Select a target platform and supported GPU path based on actual device tests.
