@@ -16,7 +16,7 @@ def make_task_repo(path: Path):
     git(path, "init")
     git(path, "config", "user.email", "ade-test@example.com")
     git(path, "config", "user.name", "ADE Integration Test")
-    (path / ".gitignore").write_text(".ade/\n", encoding="utf-8")
+    (path / ".gitignore").write_text(".ade/\n.pytest_cache/\n__pycache__/\n*.pyc\n", encoding="utf-8")
     (path / "maths.py").write_text("def add(a, b):\n    return a - b\n", encoding="utf-8")
     (path / "test_maths.py").write_text(
         "from maths import add\n\ndef test_add():\n    assert add(2, 3) == 5\n",
