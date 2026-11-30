@@ -23,9 +23,9 @@
 
 ## Verification
 
-Latest verified CI checkpoint (2026-11-30): 23 ADE tests passed, including deterministic agent integration, independent-verification failure gating, exception cleanup, patch path traversal/symlink escape protection, and offline provider contract coverage. Central semantic workspace checks also passed.
+Latest verified CI checkpoint (2026-11-30): 24 ADE tests passed, including deterministic agent integration, independent-verification failure gating, exception cleanup, patch path traversal/symlink escape protection, and offline provider contract coverage. Central semantic workspace checks also passed.
 
-- ADE test workflow: https://github.com/gemquota/central/actions/runs/46407298802
+- ADE test workflow: https://github.com/gemquota/central/actions/runs/46407595977
 - Central semantic checks: https://github.com/gemquota/central/actions/runs/46341790145
 
 ## Phase 1 gate
