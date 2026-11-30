@@ -1,20 +1,42 @@
 # ADE Phase 1 Status
 
-## Prototype implemented
-- CLI workspace/task initialization.
-- Persisted task record and append-only JSONL events.
-- Command allowlist with read/write classification.
-- Approval required for write-capable commands.
-- Subprocess timeout and bounded captured output.
-- Verification command runner.
-- Tests for persistence, execution, allowlist and verification.
+## Implemented
 
-## Known limitations / blockers
-- This is not a security sandbox: subprocesses run as the current user.
-- No LLM/model provider or autonomous planner.
-- No task graph, checkpoints/resume, git worktree isolation, patch management or independent review agent yet.
-- The current verification logic is intentionally simple and assumes explicit commands.
-- This code is committed in the programme documentation repository because the GitHub connector available in this session cannot create a new repository. It should be moved into a dedicated ADE repo when repository creation is available.
+- Python 3.11+ CLI and persisted workspace/task lifecycle.
+- Append-only JSONL event log and captured command artifacts.
+- Conservative command allowlist, read/write classification, explicit approval for write-capable commands, subprocess timeouts and bounded output.
+- Verification command runner and structured plan generation/application.
+- OpenAI-compatible structured provider adapter configured only through environment variables.
+- Experimental autonomous patch loop with bounded iterations, patch validation, allowlisted tests, retry after rejected patches, and a detached Git worktree.
+- Review diff captures modified and newly created files without staging file contents.
+- Deterministic integration tests reproduce a failure, repair it in the isolated worktree, run tests, verify the original checkout remains unchanged, and exercise rejected-patch retry.
+- Offline provider contract tests cover missing credentials, request construction and malformed response handling.
 
-## Gate status
-**Not passed.** No real issue has yet been autonomously fixed and independently reviewed.
+## Known limitations and remaining work
+
+- **Not a security sandbox.** Child processes run with the current user's OS permissions. The command allowlist and approval flag are policy controls, not isolation. Do not use against secrets, production systems or untrusted repositories.
+- The agent currently treats passing model-proposed tests as its success condition. This is not yet independent verification of the task's full acceptance criteria.
+- Worktree cleanup is not yet guaranteed on every exceptional exit; failed runs can leave a review worktree behind.
+- No live-model repair has yet been demonstrated against a real repository.
+- No independent human review evidence bundle or polished end-to-end report has been demonstrated.
+- The prototype remains inside the Central programme repository. It should move to a dedicated ADE repository when repository creation is available.
+
+## Verification
+
+Latest recorded CI checkpoint (2026-11-30): 20 ADE tests passed, including deterministic agent integration and offline provider contract coverage. Central semantic workspace checks also passed.
+
+- ADE test workflow: https://github.com/gemquota/central/actions/runs/46341788336
+- Central semantic checks: https://github.com/gemquota/central/actions/runs/46341790145
+
+## Phase 1 gate
+
+**Not passed.** Remaining acceptance gate:
+
+1. Configure a real OpenAI-compatible provider through environment variables.
+2. Run ADE against a disposable, real Git repository with a bounded reproducible issue.
+3. Capture the pre-change failure, proposed patch, test output, final diff and event/evidence records.
+4. Confirm the original checkout is unchanged and inspect the resulting worktree.
+5. Independently review the patch and verification evidence.
+6. Fix lifecycle/safety defects found during the run, then repeat the test successfully.
+
+No credentials are stored in the repository or task files. A live-provider run requires user-supplied configuration.
