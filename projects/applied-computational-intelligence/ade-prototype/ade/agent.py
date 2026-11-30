@@ -16,6 +16,8 @@ def validate_patch(patch, workspace):
         if line.startswith(("+++ ","--- ")):
             name=line[4:].split("\t",1)[0]
             if name=="/dev/null": continue
+            if name.startswith('"') or name.endswith('"'):
+                raise ValueError("Quoted patch paths are not supported")
             if name.startswith(("a/","b/")): name=name[2:]
             p=Path(name)
             if p.is_absolute() or ".." in p.parts or name.startswith(".ade/"): raise ValueError("Unsafe patch path: "+name)
