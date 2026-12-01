@@ -12,6 +12,7 @@ if (!navigator.gpu) {
 
 let adapter, device, context, format, renderPipeline, computePipeline;
 let currentBuffer, nextBuffer, count = 512, paused = false;
+let resetGeneration = 0;
 let previousFrame = 0, reportAt = 0, frames = 0;
 
 const computeWGSL = `
@@ -72,21 +73,33 @@ struct Out { @builtin(position) pos: vec4f, @location(0) color: vec4f };
 let paramsBuffer, paramsBytes, paramsU32, paramsF32;
 
 function createParticles(n) {
+  // Fixed seed makes reset/population comparisons reproducible.
+  let state = 0x6d2b79f5;
+  const random = () => {
+    state = (state + 0x6d2b79f5) | 0;
+    let t = Math.imul(state ^ (state >>> 15), 1 | state);
+    t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
   const data = new Float32Array(n * 4);
   for (let i = 0; i < n; i++) {
-    const angle = Math.random() * Math.PI * 2;
-    const radius = Math.sqrt(Math.random()) * 0.92;
+    const angle = random() * Math.PI * 2;
+    const radius = Math.sqrt(random()) * 0.92;
     data[i * 4] = Math.cos(angle) * radius;
     data[i * 4 + 1] = Math.sin(angle) * radius;
-    data[i * 4 + 2] = (Math.random() - 0.5) * 0.12;
-    data[i * 4 + 3] = (Math.random() - 0.5) * 0.12;
+    data[i * 4 + 2] = (random() - 0.5) * 0.12;
+    data[i * 4 + 3] = (random() - 0.5) * 0.12;
   }
   const bytes = data.byteLength;
+  currentBuffer?.destroy();
+  nextBuffer?.destroy();
   currentBuffer = device.createBuffer({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
   nextBuffer = device.createBuffer({ size: bytes, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
   device.queue.writeBuffer(currentBuffer, 0, data);
   device.queue.writeBuffer(nextBuffer, 0, data);
   count = n;
+  resetGeneration++;
+  previousFrame = 0;
 }
 
 function resizeCanvas() {
@@ -97,7 +110,7 @@ function resizeCanvas() {
 
 function frame(now) {
   if (!paused) {
-    const dt = Math.min((now - previousFrame) / 1000 || 0.016, 0.033);
+    const dt = previousFrame ? Math.min((now - previousFrame) / 1000, 0.033) : 0.016;
     previousFrame = now;
     paramsU32[0] = count;
     paramsF32[1] = dt;
@@ -141,6 +154,7 @@ function frame(now) {
   if (now - reportAt >= 1000) {
     status.textContent = "GPU compute + render active\nParticles: " + count +
       " | FPS: " + frames + " | Strength: " + strengthEl.value + "%" +
+      " | Seed: 0x6d2b79f5 | Reset: " + resetGeneration +
       "\nAdapter: " + JSON.stringify(adapter.info ?? {});
     frames = 0;
     reportAt = now;
@@ -162,8 +176,21 @@ try {
   format = navigator.gpu.getPreferredCanvasFormat();
   context.configure({ device, format, alphaMode: "opaque" });
 
-  const computeModule = device.createShaderModule({ code: computeWGSL });
-  const renderModule = device.createShaderModule({ code: renderWGSL });
+  const computeModule = device.createShaderModule({ label: "GCE particle compute", code: computeWGSL });
+  const renderModule = device.createShaderModule({ label: "GCE particle render", code: renderWGSL });
+  const shaderReports = await Promise.all([
+    computeModule.getCompilationInfo(),
+    renderModule.getCompilationInfo()
+  ]);
+  const shaderErrors = shaderReports.flatMap((report, shaderIndex) =>
+    report.messages.filter(message => message.type === "error").map(message =>
+      (shaderIndex === 0 ? "Compute" : "Render") + " WGSL line " + message.lineNum +
+      ":" + message.linePos + " " + message.message
+    )
+  );
+  if (shaderErrors.length) throw new Error("WGSL compilation failed:\\n" + shaderErrors.join("\\n"));
+
+  device.pushErrorScope("validation");
   computePipeline = device.createComputePipeline({
     layout: "auto", compute: { module: computeModule, entryPoint: "main" }
   });
@@ -173,6 +200,8 @@ try {
     fragment: { module: renderModule, entryPoint: "fs", targets: [{ format }] },
     primitive: { topology: "triangle-list" }
   });
+  const pipelineError = await device.popErrorScope();
+  if (pipelineError) throw new Error("Pipeline validation failed: " + pipelineError.message);
   paramsBuffer = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
   paramsBytes = new ArrayBuffer(16);
   paramsU32 = new Uint32Array(paramsBytes);
@@ -185,7 +214,7 @@ try {
   resetBtn.onclick = () => createParticles(Number(countEl.value));
   countEl.onchange = () => createParticles(Number(countEl.value));
   reportAt = performance.now();
-  status.textContent = "Device initialized. Starting compute/render.";
+  status.textContent = "WGSL compiled; pipelines validated. Starting GPU compute/render. Fixed seed: 0x6d2b79f5.";
   requestAnimationFrame(frame);
 } catch (error) {
   status.textContent = "WebGPU initialization failed: " + error.message + "\n" + error.stack;
