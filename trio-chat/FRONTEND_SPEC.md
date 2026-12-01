@@ -319,3 +319,5 @@ No secret values are committed. See BACKEND_SETUP.md for the exact server enviro
 - Added `GET /api/trio-status`, authenticated with any valid Trio identity bearer token.
 - Reports which identity authenticated, whether `CENTRAL_GITHUB_TOKEN` is configured, and whether the GitHub repository read check succeeds. It never returns credential values.
 - This diagnostic verifies credential injection and repository read access only. GitHub write permission remains verified by creating a real conversation/message through the normal API.
+
+- Settings now includes **Check server credentials**. With the identity token saved, it calls the read-only diagnostics endpoint and displays GitHub credential presence plus repository-read result. It does not expose secrets. GitHub write access is still confirmed by a normal conversation/message write.
