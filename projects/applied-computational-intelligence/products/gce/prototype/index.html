@@ -19,7 +19,7 @@ main{flex:1;min-height:0;display:flex;flex-direction:column}
 <header><h1>GCE / GPU Particle Probe</h1><div class="controls">
 <label>Count <select id="count"><option>256</option><option selected>512</option><option>1024</option><option>2048</option></select></label>
 <label>Strength <input id="strength" type="range" min="0" max="100" value="20"></label>
-<button id="pause">Pause</button><button id="reset">Reset</button>
+<button id="pause">Pause</button><button id="reset">Reset</button><button id="validate">Validate CPU/GPU</button>
 </div></header>
 <main><div id="canvas-wrap"><canvas id="canvas"></canvas></div><pre id="status">Requesting WebGPU…</pre></main>
 <script type="module" src="./app.js"></script>
