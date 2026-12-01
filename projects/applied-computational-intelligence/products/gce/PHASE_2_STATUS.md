@@ -31,4 +31,21 @@ Use browser WebGPU as the first target. This provides compute and rendering toge
 - No ECS, plugin framework, or generalized engine architecture in the MVP.
 
 ## Status
-Phase 2 has started. Scope and architecture are recorded. No implementation or hardware result is claimed yet.
+
+### Implemented
+- Browser WebGPU adapter/device initialization with explicit unsupported-device and device-loss reporting.
+- GPU-resident particle state with ping-pong storage buffers; compute output is rendered directly without per-frame CPU readback.
+- Naive all-pairs interaction kernel and particle rendering pipeline.
+- Fixed-seed initialization so reset and population comparisons are repeatable.
+- Startup WGSL compilation diagnostics via `getCompilationInfo()` and explicit pipeline validation error-scope checks.
+- Reset destroys replaced GPU buffers instead of leaking allocations.
+- Dashboard preview mirrors the prototype; Pages workflow checks the GCE files and JavaScript syntax.
+
+### Not yet verified
+- JavaScript CI validation for the latest commits has not yet been observed.
+- WGSL compilation and pipeline creation have not been exercised on a real WebGPU implementation.
+- No device/browser performance measurements exist.
+- CPU reference comparison, benchmark export, and spatial-grid acceleration remain outstanding.
+- The published Pages preview is not yet confirmed live.
+
+The implementation is therefore an early GPU probe, not a validated engine or a completed phase. The next gate is a successful CI run followed by a real-device shader/runtime check.
