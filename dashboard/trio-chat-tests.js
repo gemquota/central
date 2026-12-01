@@ -14,6 +14,97 @@ assert.ok(!html.includes("onmouseover"),"no hover-only event handlers");
 for(const file of ["api/trio.js","api/generate.js","api/task.js"]){const code=fs.readFileSync(root+"/"+file,"utf8");new Function("module","require","process","Buffer","fetch",code)}
 JSON.parse(fs.readFileSync(root+"/vercel.json","utf8"));
 
-async function taskAuthorization(code,identity,task){const mod={exports:{}};const fakeProcess={env:{TRIO_DAYNE_TOKEN:"dayne-secret",TRIO_GANG_TOKEN:"gang-secret",TRIO_CHATGPT_TOKEN:"chatgpt-secret",TRIO_TASK_WORKER_TOKEN:"worker-secret"}};const fakeFetch=async()=>({status:200,ok:true,json:async()=>({content:Buffer.from(JSON.stringify(task)).toString("base64")})});new Function("module","require","process","Buffer","fetch",code)(mod,require,fakeProcess,Buffer,fakeFetch);let status=200,body;const res={status(n){status=n;return this},setHeader(){return this},end(v){body=v},json(v){body=v}};await mod.exports({method:"GET",headers:{authorization:"Bearer "+identity},query:{id:task.id}},res);return status}
+async function taskAuthorization(code,identity,task){const mod={exports:{}};const fakeProcess={env:{TRIO_DAYNE_TOKEN:"dayne-secret",TRIO_GANG_TOKEN:"gang-secret",TRIO_CHATGPT_TOKEN:"chatgpt-secret",TRIO_TASK_WORKER_TOKEN:"worker-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"}};const fakeFetch=async()=>({status:200,ok:true,json:async()=>({content:Buffer.from(JSON.stringify(task)).toString("base64")})});new Function("module","require","process","Buffer","fetch",code)(mod,require,fakeProcess,Buffer,fakeFetch);let status=200,body;const res={status(n){status=n;return this},setHeader(){return this},end(v){body=v},json(v){body=v}};await mod.exports({method:"GET",headers:{authorization:"Bearer "+identity},query:{id:task.id}},res);return status}
 async function unauth(code,req){const mod={exports:{}};new Function("module","require","process","Buffer","fetch",code)(mod,require,process,Buffer,fetch);let status=200,body;const res={status(n){status=n;return this},setHeader(){return this},end(v){body=v},json(v){body=v}};await mod.exports(req,res);return{status,body}}
 (async()=>{const api=fs.readFileSync(root+"/api/trio.js","utf8"),gen=fs.readFileSync(root+"/api/generate.js","utf8"),task=fs.readFileSync(root+"/api/task.js","utf8");assert.equal((await unauth(api,{method:"GET",url:"/api/trio/conversations",query:{path:"conversations"},headers:{}})).status,401);assert.equal((await unauth(gen,{method:"POST",headers:{},body:{messages:[]}})).status,401);assert.equal((await unauth(task,{method:"GET",headers:{},query:{id:"task_test"}})).status,401);const taskFixture={id:"task_test",created_by:"gang",assignee:"worker",status:"queued"};assert.equal(await taskAuthorization(task,"dayne-secret",taskFixture),403,"non-owner/non-assignee cannot read task");assert.equal(await taskAuthorization(task,"gang-secret",taskFixture),200,"creator can read task");assert.equal(await taskAuthorization(task,"worker-secret",taskFixture),200,"assigned worker can read task");console.log("Trio Chat syntax, UI invariants, auth boundaries and task ownership tests passed.")})().catch(e=>{console.error(e);process.exitCode=1});
+
+// Regression coverage for the 2026-12-01 repair: bare-route identity,
+// idempotency conflicts, and optimistic-concurrency retry on metadata writes.
+function loadApi(code,env,fetchFn){const mod={exports:{}};const fakeProcess={env};new Function("module","require","process","Buffer","fetch",code)(mod,require,fakeProcess,Buffer,fetchFn);return mod.exports}
+function fakeGithub(){
+  const store=new Map();let n=0;
+  const enc=(o)=>Buffer.from(JSON.stringify(o)).toString("base64");
+  const dec=(s)=>JSON.parse(Buffer.from(s,"base64").toString("utf8"));
+  async function fetch(url,opts={}){
+    const method=opts.method||"GET";
+    const path=String(url).replace(/^https:\/\/api\.github\.com\/repos\/gemquota\/central\/contents\//,"");
+    if(method==="GET"){
+      const prefix=path.endsWith("/")?path:path+"/";
+      const hasChildren=[...store.keys()].some(p=>p.startsWith(prefix));
+      if(hasChildren||path==="trio-chat/conversations"){
+        const seen=new Map();
+        for(const p of store.keys()){
+          if(!p.startsWith(prefix))continue;
+          const rest=p.slice(prefix.length),first=rest.split("/")[0];
+          if(!seen.has(first))seen.set(first,{name:first,type:rest.includes("/")?"dir":"file"});
+        }
+        return {status:200,ok:true,json:async()=>[...seen.values()],text:async()=>""};
+      }
+      if(!store.has(path))return {status:404,ok:false,json:async()=>({message:"Not Found"}),text:async()=>"Not Found"};
+      const e=store.get(path);
+      return {status:200,ok:true,json:async()=>({sha:e.sha,content:enc(e.data)}),text:async()=>""};
+    }
+    if(method==="PUT"){
+      const body=JSON.parse(opts.body||"{}");
+      const cur=store.get(path);
+      if(cur&&body.sha!==cur.sha)return {status:409,ok:false,json:async()=>({message:"Conflict"}),text:async()=>"409 Conflict: sha mismatch"};
+      const data=dec(body.content);
+      const s="sha"+(++n);store.set(path,{sha:s,data});
+      return {status:cur?200:201,ok:true,json:async()=>({content:{sha:s},commit:{sha:"commit"+n}}),text:async()=>""};
+    }
+    return {status:405,ok:false,json:async()=>({}),text:async()=>""};
+  }
+  return {fetch,store};
+}
+function resCapture(){
+  let status=200,body;
+  const res={status(n){status=n;return this},setHeader(){return this},end(v){body=v},json(v){body=v}};
+  return {res,get status(){return status},get body(){return body},get json(){try{return JSON.parse(body)}catch(e){return body}}};
+}
+(async()=>{
+  const api=fs.readFileSync(root+"/api/trio.js","utf8");
+  const env={TRIO_DAYNE_TOKEN:"dayne-secret",TRIO_GANG_TOKEN:"gang-secret",TRIO_CHATGPT_TOKEN:"chatgpt-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"};
+  // Bare route: 401 without a token, 200 with identity with one.
+  const bareUnauth=loadApi(api,env,async()=>{throw Error("must not call GitHub")});
+  let cap=resCapture();
+  await bareUnauth({method:"GET",url:"/api/trio",query:{},headers:{}},cap.res);
+  assert.equal(cap.status,401,"bare route unauthenticated is 401");
+  let cap2=resCapture();
+  await bareUnauth({method:"GET",url:"/api/trio",query:{},headers:{authorization:"Bearer chatgpt-secret"}},cap2.res);
+  assert.equal(cap2.status,200,"bare route authenticated is 200");
+  assert.equal(cap2.json.identity,"chatgpt","bare route reports the authenticated identity");
+  // Full lifecycle against the fake GitHub: create, send, concurrent sends, idempotency.
+  const gh=fakeGithub();
+  const handler=loadApi(api,env,gh.fetch);
+  const authHeaders={authorization:"Bearer chatgpt-secret"};
+  const call=async(req)=>{const c=resCapture();await handler(req,c.res);return c;};
+  let r=await call({method:"POST",url:"/api/trio/conversations",query:{path:"conversations"},headers:authHeaders,body:{title:"Repair probe"}});
+  assert.equal(r.status,201,"create conversation");
+  const conv=r.json.conversation;
+  assert.ok(conv.id.startsWith("c_"),"conversation id has c_ prefix");
+  assert.ok(r.json.commit,"create returns a commit SHA");
+  const msgUrl="/api/trio/conversations/"+conv.id+"/messages";
+  const msgPath="conversations/"+conv.id+"/messages";
+  // Two concurrent sends with different keys must both succeed (meta retry).
+  const [m1,m2]=await Promise.all([
+    call({method:"POST",url:msgUrl,query:{path:msgPath},headers:{...authHeaders,"idempotency-key":"k-1"},body:{content:"first"}}),
+    call({method:"POST",url:msgUrl,query:{path:msgPath},headers:{...authHeaders,"idempotency-key":"k-2"},body:{content:"second"}})
+  ]);
+  assert.equal(m1.status,201,"first concurrent send");
+  assert.equal(m2.status,201,"second concurrent send survives the stale-sha retry");
+  assert.ok(m1.json.commit&&m2.json.commit,"message sends return commit SHAs");
+  // Same key, same content -> idempotent replay; same key, different content -> 409.
+  const replay=await call({method:"POST",url:msgUrl,query:{path:msgPath},headers:{...authHeaders,"idempotency-key":"k-1"},body:{content:"first"}});
+  assert.equal(replay.status,200,"idempotent replay");
+  assert.equal(replay.json.idempotent,true,"replay flagged idempotent");
+  const conflict=await call({method:"POST",url:msgUrl,query:{path:msgPath},headers:{...authHeaders,"idempotency-key":"k-1"},body:{content:"different"}});
+  assert.equal(conflict.status,409,"idempotency key reused with different content is a conflict");
+  // Read back: both messages present, revision advanced by both sends.
+  const read=await call({method:"GET",url:"/api/trio/conversations/"+conv.id,query:{path:"conversations/"+conv.id},headers:authHeaders});
+  assert.equal(read.status,200,"read conversation back");
+  assert.equal(read.json.messages.length,2,"both concurrent messages persisted");
+  assert.equal(read.json.conversation.revision,3,"revision is 1 create + 2 sends");
+  assert.deepEqual(read.json.messages.map(m=>m.content).sort(),["first","second"],"read-back content matches what was sent");
+  assert.equal(read.json.messages[0].author,"chatgpt","read-back author is the token identity");
+  console.log("Trio Chat repair regression tests passed (bare route, idempotency, concurrent-send retry).");
+})().catch(e=>{console.error(e);process.exitCode=1});
