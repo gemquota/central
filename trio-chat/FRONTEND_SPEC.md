@@ -312,3 +312,10 @@ No secret values are committed. See BACKEND_SETUP.md for the exact server enviro
 
 ### Security note
 - Never expose identity tokens in public source, commits, screenshots, or shared logs. If a token appears in chat or another exposed location, rotate it and update the corresponding client-local token configuration.
+
+
+## Read-only backend diagnostics (2026-12-01)
+
+- Added `GET /api/trio-status`, authenticated with any valid Trio identity bearer token.
+- Reports which identity authenticated, whether `CENTRAL_GITHUB_TOKEN` is configured, and whether the GitHub repository read check succeeds. It never returns credential values.
+- This diagnostic verifies credential injection and repository read access only. GitHub write permission remains verified by creating a real conversation/message through the normal API.
