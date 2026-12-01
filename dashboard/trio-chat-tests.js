@@ -108,3 +108,32 @@ function resCapture(){
   assert.equal(read.json.messages[0].author,"chatgpt","read-back author is the token identity");
   console.log("Trio Chat repair regression tests passed (bare route, idempotency, concurrent-send retry).");
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+// Regression coverage for the 2026-12-02 follow-up repair: no-token New Chat
+// must fail visibly instead of silently creating a local chat; the footer hint
+// must be restored on conversation switch; the diagnostic must distinguish
+// "not authenticated" from a missing GitHub credential; nav appends must not
+// wipe bound handlers. This harness has no DOM, so these are structural
+// invariants on the shipped source; the live browser check covers behaviour.
+(function(){
+  // 1. No-token New Chat / Send-from-legacy: the live handlers must attempt
+  // the shared create unconditionally and never fall back to trioNewChat.
+  assert.ok(!html.includes('trioNewChat("New conversation")'),"New Chat / Send never create a local chat as a fallback");
+  assert.ok(html.includes("Shared conversation could not be created"),"no-token create failure is surfaced to the user");
+  // 2. Sidebar delete no longer depends on native confirm(), which automated
+  // browsers auto-dismiss; it arms in-page and deletes on the second tap.
+  assert.ok(!html.includes('confirm("Delete local conversation?")'),"sidebar delete no longer depends on native confirm()");
+  assert.ok(html.includes("dataset.armed"),"sidebar delete uses an in-page two-tap confirm");
+  // 3. Footer hint is restored on every conversation switch.
+  assert.ok(html.includes("function refreshHint()"),"refreshHint centralizes the footer hint");
+  assert.ok(html.includes("Read-only preview until shared API credentials are configured."),"legacy hint restores the read-only preview text");
+  // 4. Honest status: room sync is scoped to the room, and the diagnostic
+  // reports unauthenticated separately from a missing GitHub credential.
+  assert.ok(html.includes("● Room synced · "),"room sync line no longer claims a bare Synced");
+  assert.ok(!html.includes("'● Synced · '"),"no bare Synced line remains");
+  assert.ok(html.includes("Not authenticated"),"diagnostic distinguishes not-authenticated from missing credential");
+  // 5. Nav appends must not re-parse the container and wipe bound handlers.
+  assert.ok(!html.includes("innerHTML+="),"no innerHTML += that wipes bound handlers");
+  assert.ok(html.includes('insertAdjacentHTML("beforeend",'),"shared nav entries append without re-parsing");
+  console.log("Trio Chat follow-up regression tests passed (no-token New Chat, delete confirm, hint restore, honest status, nav handlers).");
+})();
