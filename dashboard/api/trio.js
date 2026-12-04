@@ -153,14 +153,21 @@ module.exports=async function(req,res){
     // is a recoverable index touch: a retry after a partial failure repairs it.
     // Keep a bounded deduplication window so idempotent replays do not inflate
     // the conversation revision while avoiding unbounded metadata growth.
-    const savedMsg=await putJsonWithRetry(mp,(fresh)=>{
-      if(fresh){
-        if(fresh.author!==who||fresh.content!==content||(fresh.reply_to||null)!==(m.reply_to||null))
-          throw errWithStatus("Idempotency key already used with a different message",409);
-        return fresh;
-      }
-      return m;
-    });
+    const existing=await readFile(mp);
+    let created=false;
+    let savedMsg={data:existing,commit:null};
+    const validateReplay=(fresh)=>{
+      if(fresh.author!==who||fresh.content!==content||(fresh.reply_to||null)!==(m.reply_to||null))
+        throw errWithStatus("Idempotency key already used with a different message",409);
+    };
+    if(existing){
+      validateReplay(existing);
+    }else{
+      savedMsg=await putJsonWithRetry(mp,(fresh)=>{
+        if(fresh){validateReplay(fresh);return fresh;}
+        created=true;return m;
+      });
+    }
     const message=savedMsg.data;
     const savedMeta=await putJsonWithRetry(metaPath,(fresh)=>{
       if(!fresh)throw errWithStatus("Conversation not found",404);
@@ -172,7 +179,7 @@ module.exports=async function(req,res){
       }
       return fresh;
     });
-    return json(res,savedMsg.commit?201:200,{message,idempotent:!savedMsg.commit,revision:savedMeta.data.revision,commit:savedMsg.commit||savedMeta.commit});
+    return json(res,created?201:200,{message,idempotent:!created,revision:savedMeta.data.revision,commit:savedMsg.commit||savedMeta.commit});
   }
   if(parts[2]==="bookmarks"&&parts.length===3&&req.method==="POST"){
     if(!who)return json(res,401,{error:"Authentication required"});
