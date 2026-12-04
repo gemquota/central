@@ -207,6 +207,8 @@ module.exports=async function(req,res){
     if(!who)return json(res,401,{error:"Authentication required"});
     const b=req.body||{},message_id=String(b.message_id||"");
     if(!validId(message_id))return json(res,400,{error:"Valid message ID required"});
+    const targetMessage=await readFile("trio-chat/conversations/"+id+"/messages/"+message_id+".json");
+    if(!targetMessage||targetMessage.deleted)return json(res,404,{error:"Message not found"});
     const saved=await putJsonWithRetry(metaPath,(fresh)=>{
       if(!fresh)throw errWithStatus("Conversation not found",404);
       fresh.bookmarks=fresh.bookmarks||{};fresh.bookmarks[who]=fresh.bookmarks[who]||[];
