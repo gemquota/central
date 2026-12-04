@@ -199,12 +199,25 @@ function resCapture(){
     return {status:200,ok:true,json:async()=>({commit:{sha:"task-commit"}})};
   };
   const handler=loadApi(code,{TRIO_TASK_WORKER_TOKEN:"worker-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"},fakeFetch);
+  const workerRead=async()=>{
+    const cap=resCapture();
+    await handler({method:"GET",headers:{authorization:"Bearer worker-secret"},query:{id:task.id}},cap.res);
+    return cap;
+  };
   const patch=async(status)=>{
     const cap=resCapture();
     await handler({method:"PATCH",headers:{authorization:"Bearer worker-secret"},query:{id:task.id},body:{status}},cap.res);
     return cap;
   };
-  let r=await patch("running");
+  task.assignee="gang";
+  let r=await workerRead();
+  assert.equal(r.status,403,"worker token cannot read a task assigned to a human identity");
+  r=await patch("running");
+  assert.equal(r.status,403,"worker token cannot mutate a task assigned to a human identity");
+  task.assignee="worker";
+  r=await workerRead();
+  assert.equal(r.status,200,"worker can read a task assigned to worker");
+  r=await patch("running");
   assert.equal(r.status,200,"queued task can enter running");
   assert.equal(r.json.task.events[0].from,"queued","task transition records previous state");
   assert.equal(r.json.task.events[0].to,"running","task transition records next state");
