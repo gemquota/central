@@ -11,6 +11,7 @@ This is the tracked remediation register for the Central repository audit. A tas
   - Evidence: source contained `<script><script>`; this caused the CI extractor to write a literal `<script>` as the first line of JavaScript and Node rejected it.
   - Verification: `bash scripts/test-all.sh` passed on the remediation branch, including HTML script extraction and Node syntax checks.
 - [ ] Run the complete GitHub Pages validation and deployment workflow; confirm the published site serves the repaired dashboard.
+  - Remediation: split PR validation into a deployment-free job and put the protected `github-pages` environment only on the actual deploy job. Earlier PR runs failed in the combined job; logs were unavailable, so the precise failure cause is not asserted. Awaiting the new workflow run.
 - [ ] Confirm GitHub Actions checks finish against the latest remediation branch head. The full test command passes in an isolated full-history sandbox; queued Actions runs have not yet provided a final result for the newest head.
 - [x] Add a regression assertion that every inline script block extracted from dashboard HTML begins with JavaScript, not an HTML tag.
   - Evidence: Pages validation now extracts script elements with attributes and rejects nested `<script>` openers before running `node --check`.
