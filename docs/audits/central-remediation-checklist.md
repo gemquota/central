@@ -50,7 +50,7 @@ This is the tracked remediation register for the Central repository audit. A tas
 - [x] Review optimistic concurrency and retry behaviour for conversations, folders, bookmarks, reactions and tasks.
   - Evidence: all shared JSON mutations use optimistic SHA retries; task status transitions are validated and recorded. Folder creation is idempotent by identity-scoped key, folder reads/assignment enforce ownership, bookmark writes reject missing/deleted messages, and bookmark/reaction set operations are idempotent. Regression tests cover ownership, duplicate creates, payload conflicts, missing targets and repeat operations. Full suite passed on the current branch.
 - [ ] Add idempotency and conflict tests for every mutating route, including duplicate requests and same-key/different-payload requests.
-  - Completed coverage: message create and folder create; bookmark/reaction set operations are naturally idempotent and tested. Edit/delete/branch and task-create request replay still need explicit idempotency contracts and tests.
+  - Completed coverage: message create, folder create and task create (identity-scoped key, replay, payload conflict and key validation); bookmark/reaction set operations are naturally idempotent and tested. Edit/delete/branch and task-create request replay still need explicit idempotency contracts and tests.
 - [ ] Add failure-injection tests for GitHub API timeouts, rate limits, 409 conflicts and partial writes.
 - [ ] Define storage growth and GitHub API rate-limit thresholds; measure read amplification for conversation listing and message retrieval.
 - [ ] Establish a migration path to a transactional database only when measured scale or correctness requirements justify it; retain Git history/provenance where useful.
