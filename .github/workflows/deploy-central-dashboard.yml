@@ -5,11 +5,13 @@ on:
     branches: [main]
     paths:
       - "dashboard/**"
+      - "scripts/validate_dashboard.py"
       - ".github/workflows/deploy-central-dashboard.yml"
   pull_request:
     branches: [main]
     paths:
       - "dashboard/**"
+      - "scripts/validate_dashboard.py"
       - ".github/workflows/deploy-central-dashboard.yml"
   workflow_dispatch:
 
@@ -23,11 +25,9 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -37,20 +37,28 @@ jobs:
         with:
           node-version: "20"
 
-      - name: Configure GitHub Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@v5
-
       - name: Validate dashboard files and JavaScript syntax
         run: python3 scripts/validate_dashboard.py
 
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
       - name: Upload dashboard artifact
-        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dashboard
 
       - name: Deploy to GitHub Pages
-        if: github.event_name != 'pull_request'
         id: deployment
         uses: actions/deploy-pages@v4
