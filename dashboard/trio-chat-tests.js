@@ -67,9 +67,9 @@ function fakeGithub(){
   return {fetch,store,failNextConversationMetaPut(){failNextConversationMetaPut=true}};
 }
 function resCapture(){
-  let status=200,body;
-  const res={status(n){status=n;return this},setHeader(){return this},end(v){body=v},json(v){body=v}};
-  return {res,get status(){return status},get body(){return body},get json(){try{return JSON.parse(body)}catch(e){return body}}};
+  let status=200,body;const headers={};
+  const res={status(n){status=n;return this},setHeader(k,v){headers[String(k).toLowerCase()]=v;return this},end(v){body=v},json(v){body=v}};
+  return {res,get status(){return status},get body(){return body},get headers(){return headers},get json(){try{return JSON.parse(body)}catch(e){return body}}};
 }
 (async()=>{
   const api=fs.readFileSync(root+"/api/trio.js","utf8");
@@ -214,12 +214,14 @@ function resCapture(){
     const allowed=resCapture();
     await handler({method:"OPTIONS",headers:{origin:"https://gemquota.github.io"},query:{}},allowed.res);
     assert.equal(allowed.status,204,path+" accepts preflight from configured Pages origin");
+    assert.equal(allowed.headers["access-control-allow-origin"],"https://gemquota.github.io",path+" returns the allowlisted origin header");
     const denied=resCapture();
     await handler({method:"OPTIONS",headers:{origin:"https://attacker.example"},query:{}},denied.res);
     assert.equal(denied.status,403,path+" rejects unlisted browser origins");
     const sameOrigin=resCapture();
     await handler({method:"OPTIONS",headers:{origin:"https://central-trio-chat.vercel.app",host:"central-trio-chat.vercel.app","x-forwarded-proto":"https"},query:{}},sameOrigin.res);
     assert.equal(sameOrigin.status,204,path+" accepts same-origin Vercel preflight without listing every deployment hostname");
+    assert.equal(sameOrigin.headers["access-control-allow-origin"],"https://central-trio-chat.vercel.app",path+" reflects the same-origin host");
   }
   console.log("Cross-origin API preflight tests passed (configured origin allowed; unlisted origin denied).");
 })().catch(e=>{console.error(e);process.exitCode=1});
