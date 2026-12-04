@@ -1,0 +1,69 @@
+#!/usr/bin/env python3
+"""Validate Central dashboard HTML and every inline JavaScript block."""
+
+from __future__ import annotations
+
+import re
+import shutil
+import subprocess
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+DASHBOARD = ROOT / "dashboard"
+SCRIPT_ELEMENT = re.compile(r"<script\\b[^>]*>(.*?)</script\\s*>", re.IGNORECASE | re.DOTALL)
+
+
+def run(command: list[str]) -> None:
+    subprocess.run(command, cwd=ROOT, check=True)
+
+
+def main() -> None:
+    node = shutil.which("node")
+    if not node:
+        raise SystemExit("Node.js is required for dashboard validation")
+
+    pages = sorted(DASHBOARD.glob("*.html"))
+    if not pages:
+        raise SystemExit("No dashboard HTML pages found")
+
+    checked = 0
+    with tempfile.TemporaryDirectory(prefix="central-dashboard-") as temp:
+        temp_dir = Path(temp)
+        for page in pages:
+            source = page.read_text(encoding="utf-8")
+            for index, match in enumerate(SCRIPT_ELEMENT.finditer(source)):
+                body = match.group(1)
+                if not body.strip():
+                    continue
+                if body.lstrip().lower().startswith("<script"):
+                    raise SystemExit(
+                        f"{page.relative_to(ROOT)} contains a nested <script> opener "
+                        f"in inline script block {index}"
+                    )
+                target = temp_dir / f"{page.stem}-{index}.js"
+                target.write_text(body, encoding="utf-8")
+                run([node, "--check", str(target)])
+                checked += 1
+
+    required = [
+        DASHBOARD / "gce" / "index.html",
+        DASHBOARD / "gce" / "app.js",
+        DASHBOARD / "operations.js",
+    ]
+    for path in required:
+        if not path.is_file() or path.stat().st_size == 0:
+            raise SystemExit(f"Required dashboard asset missing or empty: {path.relative_to(ROOT)}")
+
+    gce_html = (DASHBOARD / "gce" / "index.html").read_text(encoding="utf-8")
+    if 'src="./app.js"' not in gce_html:
+        raise SystemExit("GCE page does not load its app.js entry point")
+
+    run([node, "--check", str(DASHBOARD / "gce" / "app.js")])
+    run([node, "--check", str(DASHBOARD / "operations.js")])
+    run([node, "--test", "tests/js/operations.test.mjs"])
+    print(f"Dashboard validation passed: {len(pages)} HTML pages, {checked} inline script blocks.")
+
+
+if __name__ == "__main__":
+    main()
