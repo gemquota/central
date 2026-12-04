@@ -23,7 +23,7 @@ This is the tracked remediation register for the Central repository audit. A tas
 - [ ] Test persistent chat interactions from the actual UI: create, select, rename, archive, pin, folder, search, send, edit, delete, branch, bookmark and reactions.
 - [ ] Add browser-level regression coverage for touch targets, keyboard access, focus management and no hover-only controls.
 - [ ] Verify GitHub Pages can reach the Vercel API end-to-end, including CORS preflight, shared reads/writes, task delegation and generation.
-  - Implementation: frontend now routes chat, task, generation and diagnostics through the configured API origin; all four API handlers now apply the configured CORS allowlist. `TRIO_ALLOWED_ORIGINS=https://gemquota.github.io` has been added to Vercel Production and Preview; deployment and live browser verification pending.
+  - Implementation verified in tests: frontend routes chat, task, generation and diagnostics through the configured API origin; all four API handlers allow same-origin Vercel requests and enforce the explicit CORS allowlist. Preflight tests pass. `TRIO_ALLOWED_ORIGINS=https://gemquota.github.io` is configured for Production and Preview. Live Pages/browser verification remains pending.
 
 ## P1 — Entry-point and application-shell consolidation
 
@@ -38,10 +38,10 @@ This is the tracked remediation register for the Central repository audit. A tas
 
 ## P1 — Trio API correctness and persistence
 
-- [ ] Make message creation and conversation metadata/revision updates recoverable as one logical operation; prevent a persisted message from becoming invisible or unindexed after a partial failure.
-  - Implementation: idempotent retries now repair metadata, with a bounded recent-message index and author/content binding. Regression test added; CI verification pending.
+- [x] Make message creation and conversation metadata/revision updates recoverable as one logical operation; prevent a persisted message from becoming invisible or unindexed after a partial failure.
+  - Evidence: idempotent retries repair metadata, use a bounded 256-message deduplication window, bind keys to author/content/reply target, and preserve monotonic timestamps. Partial-write recovery and concurrent duplicate submission tests pass in the full suite.
 - [ ] Review optimistic concurrency and retry behaviour for conversations, folders, bookmarks, reactions and tasks.
-  - Implementation: delegated-task status writes now re-read and retry on stale SHA conflicts; terminal-state regressions are rejected and transitions are recorded. Regression tests added; CI verification pending.
+  - Completed subset: message writes and delegated-task status mutations use optimistic retries; task lifecycle transitions are validated and recorded. The full suite passes. Folder, bookmark and reaction mutations still need review.
 - [ ] Add idempotency and conflict tests for every mutating route, including duplicate requests and same-key/different-payload requests.
 - [ ] Add failure-injection tests for GitHub API timeouts, rate limits, 409 conflicts and partial writes.
 - [ ] Define storage growth and GitHub API rate-limit thresholds; measure read amplification for conversation listing and message retrieval.
