@@ -17,6 +17,8 @@ Canonical repository: `gemquota/central`
 | `/dashboard/repository-review.html` | Semantic review | Embedded by the shell with `?embedded=1`; standalone link remains available. |
 | `/dashboard/changes.html` | Change analysis | Embedded by the shell with `?embedded=1`; standalone link remains available. |
 | `/dashboard/gce/` | GCE preview | Separate computational preview, not part of the four primary workspace tabs. |
+| `/projects/applied-computational-intelligence/products/gce/prototype/` | GCE project prototype | Project-owned standalone prototype; not a dashboard workspace. |
+| `/archive/trio-chat-static-2026-11-26.html` | Archived legacy snapshot | Historical static Trio Chat reference; not a supported application entry point. |
 
 ## Primary navigation
 
