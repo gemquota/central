@@ -66,7 +66,8 @@ This is the tracked remediation register for the Central repository audit. A tas
 
 ## P2 — Test and operational quality
 
-- [ ] Create one documented test command covering dashboard scripts, Trio API tests, workspace validation, semantic checks and security hygiene.
+- [x] Create one documented test command covering dashboard scripts, Trio API tests, workspace validation, semantic checks and security hygiene.
+  - Evidence: run `bash scripts/test-all.sh`; it includes `scripts/validate_dashboard.py`, the Trio Chat regression suite, workspace validation, semantic checks, security hygiene, docs checks and goal/routing checks.
 - [ ] Add browser automation for the critical user journeys and run it against preview deployments.
 - [ ] Add health/status visibility for API availability, persistence failures, rate limits and stale data.
 - [ ] Record deployment SHA, test results and smoke-test evidence for every release.
