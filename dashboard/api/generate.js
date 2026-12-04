@@ -3,11 +3,12 @@ const TOKENS={dayne:process.env.TRIO_DAYNE_TOKEN,gang:process.env.TRIO_GANG_TOKE
 function identify(req){const h=req.headers.authorization||'',t=h.startsWith('Bearer ')?h.slice(7):'';for(const [id,v] of Object.entries(TOKENS))if(v&&t===v)return id;return null}
 function applyCors(req,res){
  const origin=req.headers.origin;
- if(origin&&process.env.TRIO_ALLOWED_ORIGINS){
-  const allowed=process.env.TRIO_ALLOWED_ORIGINS.split(",").map(x=>x.trim()).filter(Boolean);
-  if(!allowed.includes(origin)){res.status(403).end("Origin denied");return false}
-  res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");
- }
+ const host=req.headers["x-forwarded-host"]||req.headers.host;
+ const protocol=req.headers["x-forwarded-proto"]||"https";
+ const sameOrigin=!!origin&&!!host&&origin===protocol+"://"+host;
+ const allowed=(process.env.TRIO_ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);
+ if(origin&&!sameOrigin&&!allowed.includes(origin)){res.status(403).end("Origin denied");return false}
+ if(origin&&(sameOrigin||allowed.includes(origin))){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin")}
  res.setHeader("Access-Control-Allow-Headers","Authorization,Content-Type,Idempotency-Key");
  res.setHeader("Access-Control-Allow-Methods","POST,OPTIONS");
  if(req.method==="OPTIONS"){res.status(204).end();return false}
