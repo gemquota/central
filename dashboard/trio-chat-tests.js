@@ -429,5 +429,7 @@ function resCapture(){
   assert.equal(r.status,409,"same task idempotency key cannot change the payload");
   r=await create("Bad key","invalid key");
   assert.equal(r.status,400,"invalid task idempotency key is rejected");
+  r=await create("Long key","x".repeat(101));
+  assert.equal(r.status,400,"oversized task idempotency key is rejected rather than truncated");
   console.log("Task creation idempotency tests passed.");
 })().catch(e=>{console.error(e);process.exitCode=1});
