@@ -174,7 +174,7 @@ module.exports=async function(req,res){
       const recent=Array.isArray(fresh.recent_message_ids)?fresh.recent_message_ids:[];
       if(!recent.includes(message.id)){
         fresh.recent_message_ids=[...recent,message.id].slice(-256);
-        fresh.updated_at=message.created_at;
+        if(!fresh.updated_at||message.created_at>fresh.updated_at)fresh.updated_at=message.created_at;
         fresh.revision=(fresh.revision||0)+1;
       }
       return fresh;
