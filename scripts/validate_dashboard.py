@@ -11,7 +11,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 DASHBOARD = ROOT / "dashboard"
-SCRIPT_ELEMENT = re.compile(r"<script\\b[^>]*>(.*?)</script\\s*>", re.IGNORECASE | re.DOTALL)
+SCRIPT_ELEMENT = re.compile(r"<script\b[^>]*>(.*?)</script\s*>", re.IGNORECASE | re.DOTALL)
 
 
 def run(command: list[str]) -> None:
