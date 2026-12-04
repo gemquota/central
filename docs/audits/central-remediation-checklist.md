@@ -9,7 +9,7 @@ This is the tracked remediation register for the Central repository audit. A tas
 
 - [x] Fix malformed dashboard HTML: remove the duplicate opening `<script>` in `dashboard/index.html`.
   - Evidence: source contained `<script><script>`; this caused the CI extractor to write a literal `<script>` as the first line of JavaScript and Node rejected it.
-  - Verification: pending CI run on this branch.
+  - Verification: `bash scripts/test-all.sh` passed on the remediation branch, including HTML script extraction and Node syntax checks.
 - [ ] Run the complete GitHub Pages validation and deployment workflow; confirm the published site serves the repaired dashboard.
 - [x] Add a regression assertion that every inline script block extracted from dashboard HTML begins with JavaScript, not an HTML tag.
   - Evidence: Pages validation now extracts script elements with attributes and rejects nested `<script>` openers before running `node --check`.
@@ -92,4 +92,4 @@ This is the tracked remediation register for the Central repository audit. A tas
 - Vercel preview: runtime changes are READY at `central-trio-chat-git-audit-central-h-9e80b0-gemquotas-projects.vercel.app` (commit `a301c7e`). Later commits only add tests, validation and documentation. A newer Vercel build attempt was rate-limited; do not keep retrying until the limit clears.
 - `TRIO_ALLOWED_ORIGINS=https://gemquota.github.io` is configured for Production and Preview. Actual Pages deployment and browser smoke test remain open.
 - First source fix: duplicated `<script>` opener removed from `dashboard/index.html`.
-- Do not mark Pages delivery, browser behaviour, API atomicity, privacy or integration work complete until independently tested.
+- Do not mark Pages delivery, browser behaviour, remaining folder/bookmark/reaction concurrency, private-room security or integration work complete until independently tested.
