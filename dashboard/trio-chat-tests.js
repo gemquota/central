@@ -160,3 +160,33 @@ function resCapture(){
   assert.ok(html.includes('insertAdjacentHTML("beforeend",'),"shared nav entries append without re-parsing");
   console.log("Trio Chat follow-up regression tests passed (no-token New Chat, delete confirm, hint restore, honest status, nav handlers).");
 })();
+
+(async()=>{
+  const code=fs.readFileSync(root+"/api/task.js","utf8");
+  let task={id:"task_transition",created_by:"dayne",assignee:"worker",status:"queued",updated_at:"2026-12-04T00:00:00.000Z"};
+  let sha="sha1";
+  const fakeFetch=async(url,opts={})=>{
+    if((opts.method||"GET")==="GET")return {status:200,ok:true,json:async()=>({sha,content:Buffer.from(JSON.stringify(task)).toString("base64")})};
+    const body=JSON.parse(opts.body||"{}");
+    if(body.sha!==sha)return {status:409,ok:false,text:async()=>"409 conflict"};
+    task=JSON.parse(Buffer.from(body.content,"base64").toString("utf8"));sha="sha2";
+    return {status:200,ok:true,json:async()=>({commit:{sha:"task-commit"}})};
+  };
+  const handler=loadApi(code,{TRIO_TASK_WORKER_TOKEN:"worker-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"},fakeFetch);
+  const patch=async(status)=>{
+    const cap=resCapture();
+    await handler({method:"PATCH",headers:{authorization:"Bearer worker-secret"},query:{id:task.id},body:{status}},cap.res);
+    return cap;
+  };
+  let r=await patch("running");
+  assert.equal(r.status,200,"queued task can enter running");
+  assert.equal(r.json.task.events[0].from,"queued","task transition records previous state");
+  assert.equal(r.json.task.events[0].to,"running","task transition records next state");
+  r=await patch("queued");
+  assert.equal(r.status,409,"running task cannot regress to queued");
+  r=await patch("completed");
+  assert.equal(r.status,200,"running task can complete");
+  r=await patch("running");
+  assert.equal(r.status,409,"terminal task cannot restart");
+  console.log("Task lifecycle regression tests passed (valid transitions, audit events, no state regression).");
+})().catch(e=>{console.error(e);process.exitCode=1});
