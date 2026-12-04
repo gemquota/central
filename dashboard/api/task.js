@@ -1,6 +1,6 @@
 // Durable delegation task records and optional external worker dispatch.
 const TOKENS={dayne:process.env.TRIO_DAYNE_TOKEN,gang:process.env.TRIO_GANG_TOKEN,chatgpt:process.env.TRIO_CHATGPT_TOKEN},ROOT="https://api.github.com/repos/gemquota/central/contents/";
-function who(req){const h=req.headers.authorization||'',t=h.startsWith('Bearer ')?h.slice(7):'';for(const [n,v] of Object.entries(TOKENS))if(v&&t===v)return n;return null}
+function who(req){const h=req.headers.authorization||'',t=h.startsWith('Bearer ')?h.slice(7):'',configured=Object.entries(TOKENS).filter(([,v])=>typeof v==="string"&&v.length>0);if(new Set(configured.map(([,v])=>v)).size!==configured.length)return null;for(const [n,v] of configured)if(t===v)return n;return null}
 async function repo(path,method="GET",body){const key=process.env.CENTRAL_GITHUB_TOKEN;if(!key)throw Object.assign(Error("GitHub storage credential unavailable"),{status:503});const r=await fetch(ROOT+path,{method,headers:{"Authorization":"Bearer "+key,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});if(r.status===404)return null;if(!r.ok){const e=Error("Storage API "+r.status);e.status=r.status;throw e}return r.json()}
 async function readStoredJson(path){const x=await repo(path);return x?JSON.parse(Buffer.from(x.content,"base64").toString("utf8")):null}
 async function read(id){return readStoredJson("trio-chat/tasks/"+id+".json")}
