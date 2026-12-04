@@ -31,12 +31,15 @@ This is the tracked remediation register for the Central repository audit. A tas
 - [ ] Make the dashboard the single canonical application shell; ensure embedded workspaces do not recreate competing global navigation or state.
 - [x] Resolve repository data-source ownership: dashboard GitHub API/raw content source now points to `gemquota/central`, matching the Trio API backend.
   - Evidence: `dashboard/index.html` source constants updated; `scripts/validate_dashboard.py` now guards against regression.
-- [ ] Document the route map, workspace ownership and supported standalone URLs.
+- [x] Document the route map, workspace ownership and supported standalone URLs.
+  - Evidence: `docs/architecture/central-route-map.md`.
 
 ## P1 — Trio API correctness and persistence
 
 - [ ] Make message creation and conversation metadata/revision updates recoverable as one logical operation; prevent a persisted message from becoming invisible or unindexed after a partial failure.
+  - Implementation: idempotent retries now repair metadata, with a bounded recent-message index and author/content binding. Regression test added; CI verification pending.
 - [ ] Review optimistic concurrency and retry behaviour for conversations, folders, bookmarks, reactions and tasks.
+  - Implementation: delegated-task status writes now re-read and retry on stale SHA conflicts; terminal-state regressions are rejected and transitions are recorded. Regression tests added; CI verification pending.
 - [ ] Add idempotency and conflict tests for every mutating route, including duplicate requests and same-key/different-payload requests.
 - [ ] Add failure-injection tests for GitHub API timeouts, rate limits, 409 conflicts and partial writes.
 - [ ] Define storage growth and GitHub API rate-limit thresholds; measure read amplification for conversation listing and message retrieval.
@@ -47,7 +50,8 @@ This is the tracked remediation register for the Central repository audit. A tas
 - [ ] Audit every API route for authentication, identity binding, ownership checks and participant/worker permissions.
 - [ ] Replace or formally constrain predefined shared identity tokens; document rotation, storage, revocation and scope.
 - [ ] Define a threat model for the server-side GitHub credential and enforce least privilege.
-- [ ] Decide which agent/workspace records are intentionally public. Move private conversations, goals, drafts, tokens and operational data out of the public repository before treating them as private.
+- [ ] Formalise the public/private data boundary. The current Trio repository log is intentionally a public shared bus; bearer-token checks do not make its GitHub contents private. Keep private rooms, sensitive drafts and operational secrets out of this repository until a private storage adapter and per-room authorization exist.
+  - Evidence: documented this limitation in `trio-chat/BACKEND_SETUP.md`; actual private-room storage remains unimplemented.
 - [ ] Add automated secret scanning and public-data hygiene checks to CI.
 - [ ] Add authorization tests for cross-user reads/writes, worker impersonation, archived conversations and branch access.
 
