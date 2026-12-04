@@ -30,6 +30,7 @@ The API's identity and ownership checks are useful application-level controls, b
 
 ### Fixed in this review
 
+- Task creation now validates any supplied source conversation and message: the conversation must exist, the creating identity must be a participant or creator, and the source message must exist and not be deleted. A source message without a source conversation is rejected. Regression tests cover authorized, unauthorized, missing and deleted sources.
 - Worker-token reads were previously able to retrieve any task by ID, including tasks assigned to a human identity.
 - Worker-token status updates were previously able to mutate any task by ID, including tasks not assigned to the worker.
 - Worker reads and updates now reject tasks unless `assignee === "worker"`. Regression tests cover both denied cases and the valid worker-assigned case.
@@ -37,7 +38,6 @@ The API's identity and ownership checks are useful application-level controls, b
 
 ### Remaining authorization questions
 
-- Task creation accepts caller-supplied `conversation_id` and `message_id` values based on syntax only. It does not verify that the creating identity can access the referenced conversation or that the message belongs to it. These references must be validated before any worker workflow treats them as trusted context.
 - The worker credential is a global privileged token, not a per-task capability. It can access and mutate every task assigned to `worker`. Keep it server-only, rotate it, and treat compromise as exposure of the whole worker queue.
 - All three Trio identity tokens are shared predefined bearer credentials. Possession grants the corresponding identity; there is no user session, expiry, per-room scope, or individual revocation model in these handlers. The identity labels are not proof of a human or agent's real-world identity.
 - Any conversation participant can rename, pin, archive/unarchive, branch, bookmark, react, and create messages. Message edit/delete is author-only. This is a collaborative policy, not owner-only administration; confirm it is intentional.
