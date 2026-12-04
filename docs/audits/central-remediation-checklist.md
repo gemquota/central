@@ -70,7 +70,7 @@ This is the tracked remediation register for the Central repository audit. A tas
   - Evidence: documented this limitation in `trio-chat/BACKEND_SETUP.md`; actual private-room storage remains unimplemented.
 - [ ] Add automated secret scanning and public-data hygiene checks to CI.
 - [ ] Complete authorization tests for cross-user reads/writes, archived conversations and branch access.
-  - Completed in this pass: worker tokens cannot read or mutate tasks assigned to a human identity; worker-assigned task access remains valid. Existing tests cover non-owner task reads, conversation participant access, folder isolation and author-only message mutations. Remaining: task source-reference authorization, archived-room mutability and branch inheritance.
+  - Completed in this pass: worker tokens cannot read or mutate tasks assigned to a human identity; worker-assigned task access remains valid. Existing tests cover non-owner task reads, conversation participant access, folder isolation and author-only message mutations. Remaining: archived-room mutability and branch inheritance.
 
 ## P2 — Unified data and agent integration
 
