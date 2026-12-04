@@ -43,11 +43,12 @@ async function putJsonWithRetry(path,mutate,attempts){
 }
 module.exports=async function(req,res){
  const origin=req.headers.origin;
- if(origin&&process.env.TRIO_ALLOWED_ORIGINS){
-   const allowed=process.env.TRIO_ALLOWED_ORIGINS.split(",").map(x=>x.trim());
-   if(!allowed.includes(origin)){res.status(403).end("Origin denied");return}
-   res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");
- }
+ const host=req.headers["x-forwarded-host"]||req.headers.host;
+ const protocol=req.headers["x-forwarded-proto"]||"https";
+ const sameOrigin=!!origin&&!!host&&origin===protocol+"://"+host;
+ const allowed=(process.env.TRIO_ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);
+ if(origin&&!sameOrigin&&!allowed.includes(origin)){res.status(403).end("Origin denied");return}
+ if(origin&&(sameOrigin||allowed.includes(origin))){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin")}
  res.setHeader("Access-Control-Allow-Headers","Authorization,Content-Type,Idempotency-Key");
  res.setHeader("Access-Control-Allow-Methods","GET,POST,PATCH,DELETE,OPTIONS");
  if(req.method==="OPTIONS"){res.status(204).end();return}
