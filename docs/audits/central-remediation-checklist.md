@@ -22,6 +22,8 @@ This is the tracked remediation register for the Central repository audit. A tas
 - [ ] Test embedded pages/iframes for correct sizing, loading, error states and navigation without duplicate shells.
 - [ ] Test persistent chat interactions from the actual UI: create, select, rename, archive, pin, folder, search, send, edit, delete, branch, bookmark and reactions.
 - [ ] Add browser-level regression coverage for touch targets, keyboard access, focus management and no hover-only controls.
+- [x] Add origin-aware CORS handling to all Trio API endpoints, allowing same-origin Vercel requests and explicitly allowlisted Pages requests.
+  - Evidence: runtime tests cover allowed Pages origin, rejected unlisted origin, same-origin Vercel origin and returned `Access-Control-Allow-Origin` headers.
 - [ ] Verify GitHub Pages can reach the Vercel API end-to-end, including CORS preflight, shared reads/writes, task delegation and generation.
   - Implementation verified in tests: frontend routes chat, task, generation and diagnostics through the configured API origin; all four API handlers allow same-origin Vercel requests and enforce the explicit CORS allowlist. Preflight tests pass. `TRIO_ALLOWED_ORIGINS=https://gemquota.github.io` is configured for Production and Preview. Live Pages/browser verification remains pending.
 
@@ -86,5 +88,8 @@ This is the tracked remediation register for the Central repository audit. A tas
 ## Current execution notes
 
 - Active remediation branch: `audit/central-hardening`.
+- Full validation: `bash scripts/test-all.sh` passed on `4799cab51b114b8b85b2ae92e987628f163d9fd0` in a full-history sandbox; the sandbox was stopped after the run.
+- Vercel preview: runtime changes are READY at `central-trio-chat-git-audit-central-h-9e80b0-gemquotas-projects.vercel.app` (commit `a301c7e`). Later commits only add tests, validation and documentation. A newer Vercel build attempt was rate-limited; do not keep retrying until the limit clears.
+- `TRIO_ALLOWED_ORIGINS=https://gemquota.github.io` is configured for Production and Preview. Actual Pages deployment and browser smoke test remain open.
 - First source fix: duplicated `<script>` opener removed from `dashboard/index.html`.
 - Do not mark Pages delivery, browser behaviour, API atomicity, privacy or integration work complete until independently tested.
