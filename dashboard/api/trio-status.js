@@ -1,6 +1,18 @@
 // Read-only Trio backend diagnostics. Requires a valid identity token and never returns secrets.
 const identities={dayne:process.env.TRIO_DAYNE_TOKEN,gang:process.env.TRIO_GANG_TOKEN,chatgpt:process.env.TRIO_CHATGPT_TOKEN};
-module.exports=async function(req,res){
+function applyCors(req,res){
+ const origin=req.headers.origin;
+ if(origin&&process.env.TRIO_ALLOWED_ORIGINS){
+  const allowed=process.env.TRIO_ALLOWED_ORIGINS.split(",").map(x=>x.trim()).filter(Boolean);
+  if(!allowed.includes(origin)){res.status(403).end("Origin denied");return false}
+  res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");
+ }
+ res.setHeader("Access-Control-Allow-Headers","Authorization,Content-Type,Idempotency-Key");
+ res.setHeader("Access-Control-Allow-Methods","GET,OPTIONS");
+ if(req.method==="OPTIONS"){res.status(204).end();return false}
+ return true;
+}
+module.exports=async function(req,res){if(!applyCors(req,res))return;
  if(req.method!=="GET"){res.status(405).json({error:"Method not allowed"});return}
  const bearer=(req.headers.authorization||"").replace(/^Bearer /,"");
  const who=Object.entries(identities).find(([k,v])=>v&&v===bearer)?.[0];
