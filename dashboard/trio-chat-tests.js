@@ -22,7 +22,7 @@ async function unauth(code,req){const mod={exports:{}};new Function("module","re
 // idempotency conflicts, and optimistic-concurrency retry on metadata writes.
 function loadApi(code,env,fetchFn){const mod={exports:{}};const fakeProcess={env};new Function("module","require","process","Buffer","fetch",code)(mod,require,fakeProcess,Buffer,fetchFn);return mod.exports}
 function fakeGithub(){
-  const store=new Map();let n=0;
+  const store=new Map();let n=0,failNextConversationMetaPut=false;
   const enc=(o)=>Buffer.from(JSON.stringify(o)).toString("base64");
   const dec=(s)=>JSON.parse(Buffer.from(s,"base64").toString("utf8"));
   async function fetch(url,opts={}){
@@ -45,6 +45,10 @@ function fakeGithub(){
       return {status:200,ok:true,json:async()=>({sha:e.sha,content:enc(e.data)}),text:async()=>""};
     }
     if(method==="PUT"){
+      if(failNextConversationMetaPut&&/\\/conversation\\.json$/.test(path)){
+        failNextConversationMetaPut=false;
+        return {status:500,ok:false,json:async()=>({message:"Injected metadata write failure"}),text:async()=>"Injected metadata write failure"};
+      }
       const body=JSON.parse(opts.body||"{}");
       const cur=store.get(path);
       if(cur&&body.sha!==cur.sha)return {status:409,ok:false,json:async()=>({message:"Conflict"}),text:async()=>"409 Conflict: sha mismatch"};
@@ -54,7 +58,7 @@ function fakeGithub(){
     }
     return {status:405,ok:false,json:async()=>({}),text:async()=>""};
   }
-  return {fetch,store};
+  return {fetch,store,failNextConversationMetaPut(){failNextConversationMetaPut=true}};
 }
 function resCapture(){
   let status=200,body;
@@ -106,7 +110,26 @@ function resCapture(){
   assert.equal(read.json.conversation.revision,3,"revision is 1 create + 2 sends");
   assert.deepEqual(read.json.messages.map(m=>m.content).sort(),["first","second"],"read-back content matches what was sent");
   assert.equal(read.json.messages[0].author,"chatgpt","read-back author is the token identity");
-  console.log("Trio Chat repair regression tests passed (bare route, idempotency, concurrent-send retry).");
+  // A persisted message whose conversation metadata update failed must be
+  // repaired by an idempotent retry, without creating a duplicate message.
+  let recovery=await call({method:"POST",url:"/api/trio/conversations",query:{path:"conversations"},headers:authHeaders,body:{title:"Partial write recovery"}});
+  const recoveryConv=recovery.json.conversation;
+  const recoveryUrl="/api/trio/conversations/"+recoveryConv.id+"/messages";
+  const recoveryPath="conversations/"+recoveryConv.id+"/messages";
+  gh.failNextConversationMetaPut();
+  const interrupted=await call({method:"POST",url:recoveryUrl,query:{path:recoveryPath},headers:{...authHeaders,"idempotency-key":"recover-1"},body:{content:"survive partial write"}});
+  assert.equal(interrupted.status,500,"first request reports metadata write failure");
+  const repaired=await call({method:"POST",url:recoveryUrl,query:{path:recoveryPath},headers:{...authHeaders,"idempotency-key":"recover-1"},body:{content:"survive partial write"}});
+  assert.equal(repaired.status,200,"retry recognises the already-persisted message");
+  assert.equal(repaired.json.idempotent,true,"recovery retry is idempotent");
+  const recoveredRead=await call({method:"GET",url:"/api/trio/conversations/"+recoveryConv.id,query:{path:"conversations/"+recoveryConv.id},headers:authHeaders});
+  assert.equal(recoveredRead.json.messages.length,1,"partial write recovery does not duplicate the message");
+  assert.equal(recoveredRead.json.conversation.revision,2,"metadata revision is repaired exactly once");
+  assert.deepEqual(recoveredRead.json.conversation.recent_message_ids,[recoveredRead.json.messages[0].id],"metadata records the repaired message");
+  // An idempotency key cannot be claimed by a different authenticated author.
+  const crossAuthor=await call({method:"POST",url:recoveryUrl,query:{path:recoveryPath},headers:{authorization:"Bearer gang-secret","idempotency-key":"recover-1"},body:{content:"survive partial write"}});
+  assert.equal(crossAuthor.status,403,"non-participant cannot write into the conversation");
+  console.log("Trio Chat repair regression tests passed (bare route, idempotency, concurrency, partial-write recovery).");
 })().catch(e=>{console.error(e);process.exitCode=1});
 
 // Regression coverage for the 2026-12-02 follow-up repair: no-token New Chat
