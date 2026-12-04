@@ -236,3 +236,40 @@ function resCapture(){
   }
   console.log("Cross-origin API preflight tests passed (configured origin allowed; unlisted origin denied).");
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+
+(async()=>{
+  const code=fs.readFileSync(root+"/api/trio.js","utf8");
+  const env={TRIO_DAYNE_TOKEN:"dayne-secret",TRIO_GANG_TOKEN:"gang-secret",TRIO_CHATGPT_TOKEN:"chatgpt-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"};
+  const gh=fakeGithub(),handler=loadApi(code,env,gh.fetch);
+  async function call(method,path,identity,body={},key){
+    const cap=resCapture();
+    const headers={authorization:"Bearer "+identity,...(key?{"idempotency-key":key}:{})};
+    await handler({method,url:"/api/trio/"+path,query:{path},headers,body},cap.res);
+    return cap;
+  }
+  const created=await call("POST","conversations","dayne-secret",{title:"Folder ownership"});
+  assert.equal(created.status,201,"conversation fixture created");
+  const convId=created.json.conversation.id;
+  const folderA=await call("POST","folders","dayne-secret",{name:"Research"},"folder-create-1");
+  assert.equal(folderA.status,201,"first folder creation succeeds");
+  const folderReplay=await call("POST","folders","dayne-secret",{name:"Research"},"folder-create-1");
+  assert.equal(folderReplay.status,200,"duplicate folder create returns existing record");
+  assert.equal(folderReplay.json.idempotent,true,"folder replay is marked idempotent");
+  assert.equal(folderReplay.json.folder.id,folderA.json.folder.id,"folder replay returns original ID");
+  const conflict=await call("POST","folders","dayne-secret",{name:"Different"},"folder-create-1");
+  assert.equal(conflict.status,409,"same folder idempotency key cannot change payload");
+  const empty=await call("POST","folders","dayne-secret",{name:"   "});
+  assert.equal(empty.status,400,"empty folder names rejected");
+  const dayneFolders=await call("GET","folders","dayne-secret");
+  assert.equal(dayneFolders.json.folders.length,1,"owner can list own folder");
+  const gangFolders=await call("GET","folders","gang-secret");
+  assert.equal(gangFolders.json.folders.length,0,"other identity cannot list owner's folder");
+  const folderId=folderA.json.folder.id;
+  const denied=await call("PATCH","conversations/"+convId,"gang-secret",{folder_id:folderId});
+  assert.equal(denied.status,403,"another participant cannot assign a folder they do not own");
+  const assigned=await call("PATCH","conversations/"+convId,"dayne-secret",{folder_id:folderId});
+  assert.equal(assigned.status,200,"folder owner can assign own folder");
+  assert.equal(assigned.json.conversation.folder_id,folderId,"assignment persists");
+  console.log("Folder ownership and idempotency tests passed.");
+})().catch(e=>{console.error(e);process.exitCode=1});
