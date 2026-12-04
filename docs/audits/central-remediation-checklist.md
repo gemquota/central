@@ -45,9 +45,10 @@ This is the tracked remediation register for the Central repository audit. A tas
 
 - [x] Make message creation and conversation metadata/revision updates recoverable as one logical operation; prevent a persisted message from becoming invisible or unindexed after a partial failure.
   - Evidence: idempotent retries repair metadata, use a bounded 256-message deduplication window, bind keys to author/content/reply target, and preserve monotonic timestamps. Partial-write recovery and concurrent duplicate submission tests pass in the full suite.
-- [ ] Review optimistic concurrency and retry behaviour for conversations, folders, bookmarks, reactions and tasks.
-  - Completed subset: message writes and delegated-task status mutations use optimistic retries; task lifecycle transitions are validated and recorded. The full suite passes. Folder, bookmark and reaction mutations still need review.
+- [x] Review optimistic concurrency and retry behaviour for conversations, folders, bookmarks, reactions and tasks.
+  - Evidence: all shared JSON mutations use optimistic SHA retries; task status transitions are validated and recorded. Folder creation is idempotent by identity-scoped key, folder reads/assignment enforce ownership, bookmark writes reject missing/deleted messages, and bookmark/reaction set operations are idempotent. Regression tests cover ownership, duplicate creates, payload conflicts, missing targets and repeat operations. Full suite passed on the current branch.
 - [ ] Add idempotency and conflict tests for every mutating route, including duplicate requests and same-key/different-payload requests.
+  - Completed coverage: message create and folder create; bookmark/reaction set operations are naturally idempotent and tested. Edit/delete/branch and task-create request replay still need explicit idempotency contracts and tests.
 - [ ] Add failure-injection tests for GitHub API timeouts, rate limits, 409 conflicts and partial writes.
 - [ ] Define storage growth and GitHub API rate-limit thresholds; measure read amplification for conversation listing and message retrieval.
 - [ ] Establish a migration path to a transactional database only when measured scale or correctness requirements justify it; retain Git history/provenance where useful.
@@ -91,7 +92,7 @@ This is the tracked remediation register for the Central repository audit. A tas
 ## Current execution notes
 
 - Active remediation branch: `audit/central-hardening`.
-- Full validation: `bash scripts/test-all.sh` passed on `852f4d9a7eadd04aecac975f86d9b34af96f5d9b` in a full-history sandbox; the sandbox was stopped after the run.
+- Full validation: `bash scripts/test-all.sh` passed on `cb9ce748c46b8bd46a416f6d2d35dc20f42013b2` in a full-history Vercel sandbox; all dashboard, Trio API, folder, bookmark, reaction, task, semantic, security, documentation and workspace checks passed.
 - Vercel preview: runtime changes are READY at `central-trio-chat-git-audit-central-h-9e80b0-gemquotas-projects.vercel.app` (commit `a301c7e`). Later commits only add tests, validation and documentation. A newer Vercel build attempt was rate-limited; do not keep retrying until the limit clears.
 - `TRIO_ALLOWED_ORIGINS=https://gemquota.github.io` is configured for Production and Preview. Actual Pages deployment and browser smoke test remain open.
 - First source fix: duplicated `<script>` opener removed from `dashboard/index.html`.
