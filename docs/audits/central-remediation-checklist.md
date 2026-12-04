@@ -57,14 +57,20 @@ This is the tracked remediation register for the Central repository audit. A tas
 
 ## P1/P2 — Authentication, authorization and privacy
 
-- [ ] Audit every API route for authentication, identity binding, ownership checks and participant/worker permissions.
+- [x] Audit every API route for authentication, identity binding, ownership checks and participant/worker permissions.
+  - Evidence: `docs/audits/api-authorization-review.md` inventories Trio, task, generation and diagnostics routes; records participant, author, folder-owner and worker rules plus remaining policy questions.
 - [ ] Replace or formally constrain predefined shared identity tokens; document rotation, storage, revocation and scope.
 - [ ] Define a threat model for the server-side GitHub credential and enforce least privilege.
+- [x] Restrict the global task worker credential to tasks explicitly assigned to `worker`.
+  - Evidence: worker GET and PATCH now reject tasks assigned to a human identity; regression tests cover denied and allowed cases.
+- [x] Bound model-generation request size before forwarding to the provider.
+  - Evidence: 256 KiB per message and 512 KiB total retained payload; regression test verifies HTTP 413 without provider dispatch.
 - [ ] Verify the existing shared `CENTRAL_GITHUB_TOKEN` is injected into the `central-trio-chat` Production and Preview deployments, and that authenticated diagnostics report GitHub read `ok`. The project-level environment listing does not display shared variables, so it cannot prove the shared credential is absent. Do not create a duplicate token; the existing shared variable was previously linked by the user.
-- [ ] Formalise the public/private data boundary. The current Trio repository log is intentionally a public shared bus; bearer-token checks do not make its GitHub contents private. Keep private rooms, sensitive drafts and operational secrets out of this repository until a private storage adapter and per-room authorization exist.
+- [ ] P0: Move private data to a private storage boundary before treating any Trio record as confidential. `gemquota/central` is confirmed `visibility: public`; all committed `trio-chat/` JSON is publicly readable without API authentication. Bearer-token checks do not protect repository contents or historical Git objects. Treat current and historical records as public; do not store secrets, private rooms, sensitive drafts or personal data here until private storage and per-room authorization exist.
   - Evidence: documented this limitation in `trio-chat/BACKEND_SETUP.md`; actual private-room storage remains unimplemented.
 - [ ] Add automated secret scanning and public-data hygiene checks to CI.
-- [ ] Add authorization tests for cross-user reads/writes, worker impersonation, archived conversations and branch access.
+- [ ] Complete authorization tests for cross-user reads/writes, archived conversations and branch access.
+  - Completed in this pass: worker tokens cannot read or mutate tasks assigned to a human identity; worker-assigned task access remains valid. Existing tests cover non-owner task reads, conversation participant access, folder isolation and author-only message mutations. Remaining: task source-reference authorization, archived-room mutability and branch inheritance.
 
 ## P2 — Unified data and agent integration
 
@@ -92,6 +98,8 @@ This is the tracked remediation register for the Central repository audit. A tas
 - [ ] Add integration management for external models, APIs and connected applications.
 
 ## Current execution notes
+
+- API authorization review: `docs/audits/api-authorization-review.md`. The public-repository data exposure is a P0 architecture blocker, not an API-route bug. No visibility change or data migration has been performed.
 
 - Active remediation branch: `audit/central-hardening`.
 - Full validation: `bash scripts/test-all.sh` passed on `cb9ce748c46b8bd46a416f6d2d35dc20f42013b2` in a full-history Vercel sandbox; all dashboard, Trio API, folder, bookmark, reaction, task, semantic, security, documentation and workspace checks passed. GitHub Actions then passed all three required workflows on `6984ad54a372fa44d61678babcd4ff3796ba7f4d`.
