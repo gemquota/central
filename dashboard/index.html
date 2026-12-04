@@ -17,10 +17,10 @@
 <div class="nav-dock"><div id="subtabs" class="subtabs" aria-label="Workspace pages"></div><nav class="primary-tabs" aria-label="Primary workspaces">
 <button data-workspace="agents" class="active"><span>◉</span>Agents</button><button data-workspace="knowledge"><span>▤</span>Knowledge</button><button data-workspace="engineering"><span>⌘</span>Engineering</button><button data-workspace="collaboration"><span>☷</span>Collaboration</button>
 </nav></div><div id="modal"></div>
-<script><script>
+<script>
 (function(){
 "use strict";
-var O="DayneK",R="Central",B="main",API="https://api.github.com/repos/"+O+"/"+R,RAW="https://raw.githubusercontent.com/"+O+"/"+R+"/";
+var O="gemquota",R="central",B="main",API="https://api.github.com/repos/"+O+"/"+R,RAW="https://raw.githubusercontent.com/"+O+"/"+R+"/";
 var S={tree:[],cache:new Map(),ledger:[],agents:[],stateHistory:[],page:"home",selectedDoc:"",concept:"governance",forumFilter:"all",query:"",fileType:"all",compareA:"",compareB:"",compareKind:"identity",stateIndex:0,subtab:"",loading:false,drawer:"",workspace:"agents",sectionPages:{agents:"agents",knowledge:"documents",engineering:"architecture",collaboration:"forum"}};
 var $=function(q,r){return (r||document).querySelector(q)},$$=function(q,r){return Array.from((r||document).querySelectorAll(q))};
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}

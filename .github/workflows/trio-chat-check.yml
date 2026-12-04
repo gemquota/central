@@ -6,6 +6,7 @@ on:
       - "dashboard/api/**"
       - "dashboard/vercel.json"
       - "dashboard/trio-chat-tests.js"
+      - "scripts/validate_dashboard.py"
       - ".github/workflows/trio-chat-check.yml"
   pull_request:
     paths:
@@ -16,6 +17,7 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -23,4 +25,4 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: "20"
-      - run: node dashboard/trio-chat-tests.js
+      - run: python3 scripts/validate_dashboard.py
