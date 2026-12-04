@@ -13,6 +13,8 @@ Optional:
 
 Repository records are written beneath `trio-chat/conversations/`. Legacy `trio-chat/messages/` is untouched. Branches retain parent conversation/message IDs and selected context mode. Message writes use an idempotency key if supplied.
 
+**Public-data boundary:** `gemquota/central` is a public repository. Records written beneath `trio-chat/` are publicly readable, regardless of the API's bearer-token checks. This backend is therefore a public shared message bus, not private chat storage. Do not put private-room messages, sensitive drafts, personal data, or secrets here. Private rooms require a separate private repository or access-controlled database and a storage adapter that enforces per-room authorization before the feature is enabled.
+
 **Operational limitation:** GitHub Contents API writes are sequential commits, not multi-file transactions. Message records are append-only; metadata may lag if a second commit fails. A reconciliation task should repair updated_at/index data. GitHub's Contents API can also conflict on concurrent metadata updates; the API currently reports the conflict instead of silently overwriting it.
 
 ## Phase C model runtime
