@@ -1,0 +1,78 @@
+# Central audit and remediation checklist
+
+Created: 2026-12-04
+Baseline reviewed: `main` at `ecd17a6efce440a578b303eb1d7785f537caa1d9`
+
+This is the tracked remediation register for the Central repository audit. A task is only complete when its acceptance evidence is recorded. "Implemented" is not the same as "verified".
+
+## P0 — Restore reliable delivery
+
+- [x] Fix malformed dashboard HTML: remove the duplicate opening `<script>` in `dashboard/index.html`.
+  - Evidence: source contained `<script><script>`; this caused the CI extractor to write a literal `<script>` as the first line of JavaScript and Node rejected it.
+  - Verification: pending CI run on this branch.
+- [ ] Run the complete GitHub Pages validation and deployment workflow; confirm the published site serves the repaired dashboard.
+- [ ] Add a regression assertion that every inline script block extracted from dashboard HTML begins with JavaScript, not an HTML tag.
+- [ ] Add a browser smoke test for the deployed dashboard entry point.
+
+## P0 — Functional navigation and UI regression
+
+- [ ] Audit the four primary workspaces and nested navigation for working destinations, correct active state, back navigation and refresh/deep-link behaviour.
+- [ ] Test the mobile drawer model: left/right drawers, overlays, close gestures/buttons, viewport resizing and keyboard escape.
+- [ ] Test embedded pages/iframes for correct sizing, loading, error states and navigation without duplicate shells.
+- [ ] Test persistent chat interactions from the actual UI: create, select, rename, archive, pin, folder, search, send, edit, delete, branch, bookmark and reactions.
+- [ ] Add browser-level regression coverage for touch targets, keyboard access, focus management and no hover-only controls.
+
+## P1 — Entry-point and application-shell consolidation
+
+- [ ] Inventory every public HTML entry point and classify it as canonical, embedded workspace, standalone utility or legacy.
+- [ ] Replace the stale root `index.html` static Trio Chat snapshot with a clear route/link to the canonical Central dashboard, preserving any historical snapshot under an explicitly archived path if needed.
+- [ ] Make the dashboard the single canonical application shell; ensure embedded workspaces do not recreate competing global navigation or state.
+- [ ] Document the route map, workspace ownership and supported standalone URLs.
+
+## P1 — Trio API correctness and persistence
+
+- [ ] Make message creation and conversation metadata/revision updates recoverable as one logical operation; prevent a persisted message from becoming invisible or unindexed after a partial failure.
+- [ ] Review optimistic concurrency and retry behaviour for conversations, folders, bookmarks, reactions and tasks.
+- [ ] Add idempotency and conflict tests for every mutating route, including duplicate requests and same-key/different-payload requests.
+- [ ] Add failure-injection tests for GitHub API timeouts, rate limits, 409 conflicts and partial writes.
+- [ ] Define storage growth and GitHub API rate-limit thresholds; measure read amplification for conversation listing and message retrieval.
+- [ ] Establish a migration path to a transactional database only when measured scale or correctness requirements justify it; retain Git history/provenance where useful.
+
+## P1/P2 — Authentication, authorization and privacy
+
+- [ ] Audit every API route for authentication, identity binding, ownership checks and participant/worker permissions.
+- [ ] Replace or formally constrain predefined shared identity tokens; document rotation, storage, revocation and scope.
+- [ ] Define a threat model for the server-side GitHub credential and enforce least privilege.
+- [ ] Decide which agent/workspace records are intentionally public. Move private conversations, goals, drafts, tokens and operational data out of the public repository before treating them as private.
+- [ ] Add automated secret scanning and public-data hygiene checks to CI.
+- [ ] Add authorization tests for cross-user reads/writes, worker impersonation, archived conversations and branch access.
+
+## P2 — Unified data and agent integration
+
+- [ ] Define canonical schemas and stable IDs for agents, conversations, messages, tasks, projects, documents, decisions and events.
+- [ ] Add explicit links between conversations, delegated tasks, project records, documents and decisions.
+- [ ] Establish a single service boundary for workspace reads/writes rather than each page independently fetching and mutating raw repository data.
+- [ ] Connect chat delegation to task lifecycle, execution evidence and verification; do not mark work verified merely because an agent reports completion.
+- [ ] Add an auditable agent identity and permission model across the UI and APIs.
+- [ ] Define event delivery/refresh semantics so updates are observable without relying on ambiguous polling or assumed agent wake-ups.
+
+## P2 — Test and operational quality
+
+- [ ] Create one documented test command covering dashboard scripts, Trio API tests, workspace validation, semantic checks and security hygiene.
+- [ ] Add browser automation for the critical user journeys and run it against preview deployments.
+- [ ] Add health/status visibility for API availability, persistence failures, rate limits and stale data.
+- [ ] Record deployment SHA, test results and smoke-test evidence for every release.
+- [ ] Review dependency/runtime versions and remove obsolete or duplicated frontend code only after usage is verified.
+
+## P3 — Product expansion (after foundations)
+
+- [ ] Complete agent orchestration and multi-agent monitoring.
+- [ ] Complete knowledge graph navigation and cross-workspace search.
+- [ ] Complete mobile interaction polish and accessibility verification.
+- [ ] Add integration management for external models, APIs and connected applications.
+
+## Current execution notes
+
+- Active remediation branch: `audit/central-hardening`.
+- First source fix: duplicated `<script>` opener removed from `dashboard/index.html`.
+- Do not mark Pages delivery, browser behaviour, API atomicity, privacy or integration work complete until independently tested.
