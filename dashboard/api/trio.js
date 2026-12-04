@@ -149,17 +149,30 @@ module.exports=async function(req,res){
     if(!validId(mid))return json(res,400,{error:"Invalid idempotency key"});
     const m={id:mid,author:who,created_at:new Date().toISOString(),content,reply_to:b.reply_to||null};
     const mp="trio-chat/conversations/"+id+"/messages/"+mid+".json";
-    const exists=await readFile(mp);
-    if(exists){
-      if(exists.content!==content)return json(res,409,{error:"Idempotency key already used with different content"});
-      return json(res,200,{message:exists,idempotent:true});
-    }
-    const savedMsg=await putFile(mp,m);
+    // The message file is the source of truth. The conversation metadata update
+    // is a recoverable index touch: a retry after a partial failure repairs it.
+    // Keep a bounded deduplication window so idempotent replays do not inflate
+    // the conversation revision while avoiding unbounded metadata growth.
+    const savedMsg=await putJsonWithRetry(mp,(fresh)=>{
+      if(fresh){
+        if(fresh.author!==who||fresh.content!==content||(fresh.reply_to||null)!==(m.reply_to||null))
+          throw errWithStatus("Idempotency key already used with a different message",409);
+        return fresh;
+      }
+      return m;
+    });
+    const message=savedMsg.data;
     const savedMeta=await putJsonWithRetry(metaPath,(fresh)=>{
       if(!fresh)throw errWithStatus("Conversation not found",404);
-      fresh.updated_at=m.created_at;fresh.revision=(fresh.revision||0)+1;return fresh;
+      const recent=Array.isArray(fresh.recent_message_ids)?fresh.recent_message_ids:[];
+      if(!recent.includes(message.id)){
+        fresh.recent_message_ids=[...recent,message.id].slice(-256);
+        fresh.updated_at=message.created_at;
+        fresh.revision=(fresh.revision||0)+1;
+      }
+      return fresh;
     });
-    return json(res,201,{message:m,revision:savedMeta.data.revision,commit:savedMsg&&savedMsg.commit&&savedMsg.commit.sha});
+    return json(res,savedMsg.commit?201:200,{message,idempotent:!savedMsg.commit,revision:savedMeta.data.revision,commit:savedMsg.commit||savedMeta.commit});
   }
   if(parts[2]==="bookmarks"&&parts.length===3&&req.method==="POST"){
     if(!who)return json(res,401,{error:"Authentication required"});
