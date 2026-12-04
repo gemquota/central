@@ -2,11 +2,13 @@
 const TOKENS={dayne:process.env.TRIO_DAYNE_TOKEN,gang:process.env.TRIO_GANG_TOKEN,chatgpt:process.env.TRIO_CHATGPT_TOKEN},ROOT="https://api.github.com/repos/gemquota/central/contents/";
 function who(req){const h=req.headers.authorization||'',t=h.startsWith('Bearer ')?h.slice(7):'';for(const [n,v] of Object.entries(TOKENS))if(v&&t===v)return n;return null}
 async function repo(path,method="GET",body){const key=process.env.CENTRAL_GITHUB_TOKEN;if(!key)throw Object.assign(Error("GitHub storage credential unavailable"),{status:503});const r=await fetch(ROOT+path,{method,headers:{"Authorization":"Bearer "+key,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});if(r.status===404)return null;if(!r.ok){const e=Error("Storage API "+r.status);e.status=r.status;throw e}return r.json()}
-async function readStoredJson(path){const x=await repo(path);return x?JSON.parse(Buffer.from(x.content,"base64").toString("utf8")):null}\nasync function read(id){return readStoredJson("trio-chat/tasks/"+id+".json")}
+async function readStoredJson(path){const x=await repo(path);return x?JSON.parse(Buffer.from(x.content,"base64").toString("utf8")):null}
+async function read(id){return readStoredJson("trio-chat/tasks/"+id+".json")}
 async function save(t){const path="trio-chat/tasks/"+t.id+".json";const cur=await repo(path);const body={message:"Trio task "+t.id,content:Buffer.from(JSON.stringify(t,null,2)).toString("base64")};if(cur&&cur.sha)body.sha=cur.sha;return repo(path,"PUT",body)}
 async function updateTask(id,mutate){
   for(let attempt=0;attempt<3;attempt++){
-    const path="trio-chat/tasks/"+id+".json";\n    const cur=await repo(path);
+    const path="trio-chat/tasks/"+id+".json";
+    const cur=await repo(path);
     if(!cur)throw Object.assign(Error("Task not found"),{status:404});
     const current=JSON.parse(Buffer.from(cur.content,"base64").toString("utf8"));
     const next=mutate(current);
