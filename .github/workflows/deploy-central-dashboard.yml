@@ -55,14 +55,14 @@ jobs:
           checks = []
           for page in pages:
               source = page.read_text(encoding="utf-8")
-              blocks = re.findall(r"<script\\b[^>]*>(.*?)</script>", source, re.S | re.I)
+              blocks = re.findall(r"<script\b[^>]*>(.*?)</script>", source, re.S | re.I)
               for index, script in enumerate(blocks):
                   assert not script.lstrip().lower().startswith("<script"), f"{page} contains a nested script opener in block {index}"
                   target = Path("/tmp") / f"{page.stem}-{index}.js"
                   target.write_text(script, encoding="utf-8")
-                  checks.append(f"{page}:{index}\\t{target}")
+                  checks.append(f"{page}:{index}\t{target}")
           assert checks, "No inline application scripts found"
-          Path("/tmp/dashboard-script-checks.tsv").write_text("\\n".join(checks) + "\\n", encoding="utf-8")
+          Path("/tmp/dashboard-script-checks.tsv").write_text("\n".join(checks) + "\n", encoding="utf-8")
           print(f"Checking {len(checks)} inline script block(s) across {len(pages)} page(s)")
           PY
           test -s dashboard/gce/index.html
