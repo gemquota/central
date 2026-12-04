@@ -65,6 +65,17 @@ def main() -> None:
     if 'var O="gemquota",R="central",B="main"' not in dashboard_source:
         raise SystemExit("Central dashboard repository source must match gemquota/central")
 
+    chat_source = (DASHBOARD / "trio-chat.html").read_text(encoding="utf-8")
+    if "function apiRootUrl(path)" not in chat_source:
+        raise SystemExit("Trio Chat must route API calls through its configured API origin")
+    for route in ('/api/task', '/api/generate'):
+        if f'fetch("{route}' in chat_source:
+            raise SystemExit(f"Trio Chat contains a same-origin-only call to {route}")
+    for api_file in ("trio.js", "task.js", "generate.js", "trio-status.js"):
+        api_source = (DASHBOARD / "api" / api_file).read_text(encoding="utf-8")
+        if "TRIO_ALLOWED_ORIGINS" not in api_source or "Access-Control-Allow-Origin" not in api_source:
+            raise SystemExit(f"{api_file} is missing the configured CORS policy")
+
     run([node, "--test", "tests/js/operations.test.mjs"])
     run([node, "dashboard/trio-chat-tests.js"])
     print(f"Dashboard validation passed: {len(pages)} HTML pages, {checked} inline script blocks.")
