@@ -2,7 +2,7 @@ name: Deploy Central Dashboard
 
 on:
   push:
-    branches: [main]
+    branches: [main, audit/central-hardening]
     paths:
       - "dashboard/**"
       - "scripts/validate_dashboard.py"
