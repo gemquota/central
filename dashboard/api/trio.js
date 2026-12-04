@@ -164,7 +164,7 @@ module.exports=async function(req,res){
       validateReplay(existing);
     }else{
       savedMsg=await putJsonWithRetry(mp,(fresh)=>{
-        if(fresh){validateReplay(fresh);return fresh;}
+        if(fresh){validateReplay(fresh);created=false;return fresh;}
         created=true;return m;
       });
     }
