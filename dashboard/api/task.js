@@ -21,7 +21,7 @@ async function updateTask(id,mutate){
   }
   throw Object.assign(Error("Task update conflicted repeatedly"),{status:409});
 }
-module.exports=async(req,res)=>{const actor=who(req);if(req.method==="GET"){const worker=req.headers.authorization==="Bearer "+process.env.TRIO_TASK_WORKER_TOKEN;if(!actor&&!worker){res.status(401).json({error:"Identity required"});return}const id=req.query.id;if(!id||!/^[a-zA-Z0-9_-]{1,100}$/.test(id)){res.status(400).json({error:"Task id required"});return}try{const t=await read(id);if(!t){res.status(404).json({error:"Task not found"});return}if(actor&&actor!==t.created_by&&actor!==t.assignee){res.status(403).json({error:"Task access denied"});return}res.status(200).json({task:t})}catch(e){res.status(e.status||500).json({error:e.message})}return}
+module.exports=async(req,res)=>{const actor=who(req);if(req.method==="GET"){const worker=!!process.env.TRIO_TASK_WORKER_TOKEN&&req.headers.authorization==="Bearer "+process.env.TRIO_TASK_WORKER_TOKEN;if(!actor&&!worker){res.status(401).json({error:"Identity required"});return}const id=req.query.id;if(!id||!/^[a-zA-Z0-9_-]{1,100}$/.test(id)){res.status(400).json({error:"Task id required"});return}try{const t=await read(id);if(!t){res.status(404).json({error:"Task not found"});return}if(actor&&actor!==t.created_by&&actor!==t.assignee){res.status(403).json({error:"Task access denied"});return}res.status(200).json({task:t})}catch(e){res.status(e.status||500).json({error:e.message})}return}
 if(req.method==="PATCH"){try{
   const worker=process.env.TRIO_TASK_WORKER_TOKEN&&req.headers.authorization==="Bearer "+process.env.TRIO_TASK_WORKER_TOKEN;
   if(!worker){res.status(403).json({error:"Worker token required"});return}
