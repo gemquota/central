@@ -16,7 +16,9 @@ function applyCors(req,res){
 module.exports=async function(req,res){if(!applyCors(req,res))return;
  if(req.method!=="GET"){res.status(405).json({error:"Method not allowed"});return}
  const bearer=(req.headers.authorization||"").replace(/^Bearer /,"");
- const who=Object.entries(identities).find(([k,v])=>v&&v===bearer)?.[0];
+ const configured=Object.entries(identities).filter(([,v])=>typeof v==="string"&&v.length>0);
+ if(new Set(configured.map(([,v])=>v)).size!==configured.length){res.status(401).json({error:"Identity token configuration is ambiguous"});return}
+ const who=configured.find(([k,v])=>v===bearer)?.[0];
  if(!who){res.status(401).json({error:"Valid Trio identity token required"});return}
  const result={identity:who,githubCredentialConfigured:!!process.env.CENTRAL_GITHUB_TOKEN,githubRead:"not-tested",checkedAt:new Date().toISOString()};
  if(!result.githubCredentialConfigured){res.status(503).json(result);return}
