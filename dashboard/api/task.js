@@ -1,6 +1,7 @@
 // Durable delegation task records and optional external worker dispatch.
 const TOKENS={dayne:process.env.TRIO_DAYNE_TOKEN,gang:process.env.TRIO_GANG_TOKEN,chatgpt:process.env.TRIO_CHATGPT_TOKEN},ROOT="https://api.github.com/repos/gemquota/central/contents/";
 function who(req){const h=req.headers.authorization||'',t=h.startsWith('Bearer ')?h.slice(7):'',configured=Object.entries(TOKENS).filter(([,v])=>typeof v==="string"&&v.length>0);if(new Set(configured.map(([,v])=>v)).size!==configured.length)return null;for(const [n,v] of configured)if(t===v)return n;return null}
+function isWorker(req){const token=process.env.TRIO_TASK_WORKER_TOKEN;return !!token&&!Object.values(TOKENS).some(value=>value&&value===token)&&req.headers.authorization==="Bearer "+token}
 async function repo(path,method="GET",body){const key=process.env.CENTRAL_GITHUB_TOKEN;if(!key)throw Object.assign(Error("GitHub storage credential unavailable"),{status:503});const r=await fetch(ROOT+path,{method,headers:{"Authorization":"Bearer "+key,"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","Content-Type":"application/json"},body:body?JSON.stringify(body):undefined});if(r.status===404)return null;if(!r.ok){const e=Error("Storage API "+r.status);e.status=r.status;throw e}return r.json()}
 async function readStoredJson(path){const x=await repo(path);return x?JSON.parse(Buffer.from(x.content,"base64").toString("utf8")):null}
 async function read(id){return readStoredJson("trio-chat/tasks/"+id+".json")}
@@ -36,9 +37,9 @@ function applyCors(req,res){
  if(req.method==="OPTIONS"){res.status(204).end();return false}
  return true;
 }
-module.exports=async(req,res)=>{if(!applyCors(req,res))return;const actor=who(req);if(req.method==="GET"){const worker=!!process.env.TRIO_TASK_WORKER_TOKEN&&req.headers.authorization==="Bearer "+process.env.TRIO_TASK_WORKER_TOKEN;if(!actor&&!worker){res.status(401).json({error:"Identity required"});return}const id=req.query.id;if(!id||!/^[a-zA-Z0-9_-]{1,100}$/.test(id)){res.status(400).json({error:"Task id required"});return}try{const t=await read(id);if(!t){res.status(404).json({error:"Task not found"});return}if(worker&&t.assignee!=="worker"){res.status(403).json({error:"Worker is not the assignee for this task"});return}if(actor&&actor!==t.created_by&&actor!==t.assignee){res.status(403).json({error:"Task access denied"});return}res.status(200).json({task:t})}catch(e){res.status(e.status||500).json({error:e.message})}return}
+module.exports=async(req,res)=>{if(!applyCors(req,res))return;const actor=who(req);if(req.method==="GET"){const worker=isWorker(req);if(!actor&&!worker){res.status(401).json({error:"Identity required"});return}const id=req.query.id;if(!id||!/^[a-zA-Z0-9_-]{1,100}$/.test(id)){res.status(400).json({error:"Task id required"});return}try{const t=await read(id);if(!t){res.status(404).json({error:"Task not found"});return}if(worker&&t.assignee!=="worker"){res.status(403).json({error:"Worker is not the assignee for this task"});return}if(actor&&actor!==t.created_by&&actor!==t.assignee){res.status(403).json({error:"Task access denied"});return}res.status(200).json({task:t})}catch(e){res.status(e.status||500).json({error:e.message})}return}
 if(req.method==="PATCH"){try{
-  const worker=process.env.TRIO_TASK_WORKER_TOKEN&&req.headers.authorization==="Bearer "+process.env.TRIO_TASK_WORKER_TOKEN;
+  const worker=isWorker(req);
   if(!worker){res.status(403).json({error:"Worker token required"});return}
   const id=req.query.id;
   if(!id||!/^[a-zA-Z0-9_-]{1,100}$/.test(id)){res.status(400).json({error:"Valid task id required"});return}
