@@ -433,3 +433,33 @@ function resCapture(){
   assert.equal(r.status,400,"oversized task idempotency key is rejected rather than truncated");
   console.log("Task creation idempotency tests passed.");
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+
+(async()=>{
+  const code=fs.readFileSync(root+"/api/trio.js","utf8");
+  const gh=fakeGithub();
+  const handler=loadApi(code,{TRIO_DAYNE_TOKEN:"dayne-secret",TRIO_GANG_TOKEN:"gang-secret",TRIO_CHATGPT_TOKEN:"chatgpt-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"},gh.fetch);
+  async function call(method,path,identity,body={}){
+    const cap=resCapture();
+    await handler({method,url:"/api/trio/"+path,query:{path},headers:{authorization:"Bearer "+identity},body},cap.res);
+    return cap;
+  }
+  let r=await call("POST","conversations","dayne-secret",{title:"Archive policy",participants:["dayne","gang"]});
+  const id=r.json.conversation.id;
+  r=await call("POST","conversations/"+id+"/messages","dayne-secret",{content:"Before archive"});
+  const messageId=r.json.message.id;
+  r=await call("PATCH","conversations/"+id,"gang-secret",{archived:true});
+  assert.equal(r.status,200,"participant can archive shared conversation");
+  r=await call("GET","conversations/"+id,"gang-secret");
+  assert.equal(r.status,200,"archived conversation remains readable by participants");
+  assert.equal(r.json.conversation.status,"archived","archive status is preserved");
+  r=await call("POST","conversations/"+id+"/messages","gang-secret",{content:"After archive"});
+  assert.equal(r.status,201,"archived conversation remains writable by participants");
+  r=await call("POST","conversations/"+id+"/branch","gang-secret",{message_id:messageId,context_mode:"message"});
+  assert.equal(r.status,201,"participant can branch an archived conversation");
+  assert.equal(r.json.conversation.created_by,"gang","branch creator is bound to authenticated identity");
+  assert.deepEqual(r.json.conversation.participants,["dayne","gang"],"branch inherits the parent participant list");
+  r=await call("GET","conversations/"+id,"chatgpt-secret");
+  assert.equal(r.status,403,"non-participant cannot read an archived conversation");
+  console.log("Archived conversation and branch access policy tests passed.");
+})().catch(e=>{console.error(e);process.exitCode=1});
