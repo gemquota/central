@@ -128,7 +128,7 @@ function resCapture(){
   assert.deepEqual(recoveredRead.json.conversation.recent_message_ids,[recoveredRead.json.messages[0].id],"metadata records the repaired message");
   // An idempotency key cannot be claimed by a different authenticated author.
   const crossAuthor=await call({method:"POST",url:recoveryUrl,query:{path:recoveryPath},headers:{authorization:"Bearer gang-secret","idempotency-key":"recover-1"},body:{content:"survive partial write"}});
-  assert.equal(crossAuthor.status,403,"non-participant cannot write into the conversation");
+  assert.equal(crossAuthor.status,409,"idempotency key cannot be reused by a different participant");
   console.log("Trio Chat repair regression tests passed (bare route, idempotency, concurrency, partial-write recovery).");
 })().catch(e=>{console.error(e);process.exitCode=1});
 
