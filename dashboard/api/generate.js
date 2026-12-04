@@ -1,6 +1,6 @@
 // Trio model gateway. Provider credentials remain server-side.
 const TOKENS={dayne:process.env.TRIO_DAYNE_TOKEN,gang:process.env.TRIO_GANG_TOKEN,chatgpt:process.env.TRIO_CHATGPT_TOKEN};
-function identify(req){const h=req.headers.authorization||'',t=h.startsWith('Bearer ')?h.slice(7):'';for(const [id,v] of Object.entries(TOKENS))if(v&&t===v)return id;return null}
+function identify(req){const h=req.headers.authorization||'',t=h.startsWith('Bearer ')?h.slice(7):'',configured=Object.entries(TOKENS).filter(([,v])=>typeof v==="string"&&v.length>0);if(new Set(configured.map(([,v])=>v)).size!==configured.length)return null;for(const [id,v] of configured)if(t===v)return id;return null}
 function applyCors(req,res){
  const origin=req.headers.origin;
  const host=req.headers["x-forwarded-host"]||req.headers.host;
