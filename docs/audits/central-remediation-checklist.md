@@ -59,9 +59,9 @@ This is the tracked remediation register for the Central repository audit. A tas
 
 - [x] Audit every API route for authentication, identity binding, ownership checks and participant/worker permissions.
   - Evidence: `docs/audits/api-authorization-review.md` inventories Trio, task, generation and diagnostics routes; records participant, author, folder-owner and worker rules plus remaining policy questions.
-- [ ] Replace or formally constrain predefined shared identity tokens; document rotation, storage, revocation and scope.
+- [ ] Replace or formally constrain predefined shared identity tokens; document rotation, storage, revocation and scope.\n- [ ] Define a safer browser token-storage strategy and a restrictive Content Security Policy; current bearer tokens are persisted in `localStorage` and remain exposed to scripts running in the dashboard origin.
 - [ ] Define a threat model for the server-side GitHub credential and enforce least privilege.
-- [x] Reject duplicate Trio identity tokens and prevent the task worker token from colliding with any Trio identity token.\n  - Evidence: all four API handlers fail closed on duplicate identity secrets; worker token collisions cannot grant worker read/update privileges. Regression tests pass.\n- [x] Restrict the global task worker credential to tasks explicitly assigned to `worker`.
+- [x] Escape dynamic chat and message IDs before HTML attribute insertion; add regression assertions for local and shared renderers.\n- [x] Reject duplicate Trio identity tokens and prevent the task worker token from colliding with any Trio identity token.\n  - Evidence: all four API handlers fail closed on duplicate identity secrets; worker token collisions cannot grant worker read/update privileges. Regression tests pass.\n- [x] Restrict the global task worker credential to tasks explicitly assigned to `worker`.
   - Evidence: worker GET and PATCH now reject tasks assigned to a human identity; regression tests cover denied and allowed cases.
 - [x] Bound model-generation request size before forwarding to the provider.
   - Evidence: 256 KiB per message and 512 KiB total retained payload; regression test verifies HTTP 413 without provider dispatch.
