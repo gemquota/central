@@ -11,7 +11,8 @@ This is the tracked remediation register for the Central repository audit. A tas
   - Evidence: source contained `<script><script>`; this caused the CI extractor to write a literal `<script>` as the first line of JavaScript and Node rejected it.
   - Verification: pending CI run on this branch.
 - [ ] Run the complete GitHub Pages validation and deployment workflow; confirm the published site serves the repaired dashboard.
-- [ ] Add a regression assertion that every inline script block extracted from dashboard HTML begins with JavaScript, not an HTML tag.
+- [x] Add a regression assertion that every inline script block extracted from dashboard HTML begins with JavaScript, not an HTML tag.
+  - Evidence: Pages validation now extracts script elements with attributes and rejects nested `<script>` openers before running `node --check`.
 - [ ] Add a browser smoke test for the deployed dashboard entry point.
 
 ## P0 — Functional navigation and UI regression
