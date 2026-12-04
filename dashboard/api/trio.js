@@ -133,6 +133,8 @@ module.exports=async function(req,res){
   if(req.method==="PATCH"&&parts.length===2){
     if(!who)return json(res,401,{error:"Authentication required"});
     const b=req.body||{};
+    const requestedFolderId=b.folder_id===undefined?"":String(b.folder_id||"");
+    const ownedFolders=requestedFolderId?((await readFile("trio-chat/folders.json"))||[]):[];
     const saved=await putJsonWithRetry(metaPath,(fresh)=>{
       if(!fresh)throw errWithStatus("Conversation not found",404);
       if(b.title)fresh.title=cleanTitle(b.title);
@@ -141,11 +143,8 @@ module.exports=async function(req,res){
       if(b.folder_id!==undefined){
         const folderId=String(b.folder_id||"");
         if(folderId&&!/^f_[a-zA-Z0-9_-]{1,80}$/.test(folderId))throw errWithStatus("Invalid folder ID",400);
-        if(folderId){
-          const folders=await readFile("trio-chat/folders.json")||[];
-          if(!folders.some(folder=>folder.id===folderId&&folder.created_by===who))
-            throw errWithStatus("Folder not found or access denied",403);
-        }
+        if(folderId&&!ownedFolders.some(folder=>folder.id===folderId&&folder.created_by===who))
+          throw errWithStatus("Folder not found or access denied",403);
         fresh.folder_id=folderId||null;
       }
       fresh.updated_at=new Date().toISOString();
