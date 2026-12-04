@@ -314,3 +314,43 @@ function resCapture(){
   assert.equal(upstreamCalled,false,"oversized model request never reaches provider");
   console.log("Model gateway payload limit test passed.");
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+
+(async()=>{
+  const code=fs.readFileSync(root+"/api/task.js","utf8");
+  const stored=new Map([
+    ["trio-chat/conversations/c_allowed/conversation.json",{id:"c_allowed",created_by:"dayne",participants:["dayne","gang"]}],
+    ["trio-chat/conversations/c_allowed/messages/m_source.json",{id:"m_source",author:"gang",content:"source"}]
+  ]);
+  const fakeFetch=async(url,opts={})=>{
+    const path=String(url).split("/contents/")[1];
+    if((opts.method||"GET")==="GET"){
+      const value=stored.get(path);
+      return value?{status:200,ok:true,json:async()=>({sha:"sha-"+path,content:Buffer.from(JSON.stringify(value)).toString("base64")})}:{status:404,ok:false,json:async()=>({})};
+    }
+    if(opts.method==="PUT"){
+      const body=JSON.parse(opts.body);
+      stored.set(path,JSON.parse(Buffer.from(body.content,"base64").toString("utf8")));
+      return {status:200,ok:true,json:async()=>({commit:{sha:"task-write"}})};
+    }
+    throw Error("unexpected storage operation");
+  };
+  const handler=loadApi(code,{TRIO_DAYNE_TOKEN:"dayne-secret",TRIO_GANG_TOKEN:"gang-secret",TRIO_CHATGPT_TOKEN:"chatgpt-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"},fakeFetch);
+  async function create(identity,body){
+    const cap=resCapture();
+    await handler({method:"POST",headers:{authorization:"Bearer "+identity},query:{},body:{title:"Source validation",...body}},cap.res);
+    return cap;
+  }
+  let r=await create("dayne-secret",{conversation_id:"c_allowed",message_id:"m_source"});
+  assert.equal(r.status,201,"authorized participant can create a task from a real source message");
+  r=await create("chatgpt-secret",{conversation_id:"c_allowed",message_id:"m_source"});
+  assert.equal(r.status,403,"non-participant cannot attach a private conversation as task source");
+  r=await create("dayne-secret",{message_id:"m_source"});
+  assert.equal(r.status,400,"source message requires a source conversation");
+  r=await create("dayne-secret",{conversation_id:"c_allowed",message_id:"missing"});
+  assert.equal(r.status,404,"task source message must exist");
+  stored.set("trio-chat/conversations/c_allowed/messages/m_deleted.json",{id:"m_deleted",deleted:true});
+  r=await create("dayne-secret",{conversation_id:"c_allowed",message_id:"m_deleted"});
+  assert.equal(r.status,404,"deleted source messages cannot be attached to tasks");
+  console.log("Task source-reference authorization tests passed.");
+})().catch(e=>{console.error(e);process.exitCode=1});
