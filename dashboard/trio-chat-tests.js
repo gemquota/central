@@ -192,8 +192,8 @@ function resCapture(){
   assert.equal(r.status,200,"queued task can enter running");
   assert.equal(r.json.task.events[0].from,"queued","task transition records previous state");
   assert.equal(r.json.task.events[0].to,"running","task transition records next state");
-  r=await patch("queued");
-  assert.equal(r.status,409,"running task cannot regress to queued");
+  r=await patch("accepted");
+  assert.equal(r.status,409,"running task cannot regress to accepted");
   r=await patch("completed");
   assert.equal(r.status,200,"running task can complete");
   r=await patch("running");
