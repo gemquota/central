@@ -373,3 +373,19 @@ function resCapture(){
   }
   console.log("Duplicate identity-token configuration tests passed across all API handlers.");
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+
+(async()=>{
+  const code=fs.readFileSync(root+"/api/task.js","utf8");
+  const task={id:"task_worker_collision",created_by:"gang",assignee:"worker",status:"queued"};
+  const env={TRIO_DAYNE_TOKEN:"shared-secret",TRIO_GANG_TOKEN:"gang-secret",TRIO_CHATGPT_TOKEN:"chatgpt-secret",TRIO_TASK_WORKER_TOKEN:"shared-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"};
+  const fakeFetch=async()=>({status:200,ok:true,json:async()=>({sha:"sha1",content:Buffer.from(JSON.stringify(task)).toString("base64")})});
+  const handler=loadApi(code,env,fakeFetch);
+  const get=resCapture();
+  await handler({method:"GET",headers:{authorization:"Bearer shared-secret"},query:{id:task.id}},get.res);
+  assert.equal(get.status,403,"an agent identity token cannot inherit worker read privileges through a config collision");
+  const patch=resCapture();
+  await handler({method:"PATCH",headers:{authorization:"Bearer shared-secret"},query:{id:task.id},body:{status:"running"}},patch.res);
+  assert.equal(patch.status,403,"an agent identity token cannot inherit worker mutation privileges through a config collision");
+  console.log("Worker/identity credential collision tests passed.");
+})().catch(e=>{console.error(e);process.exitCode=1});
