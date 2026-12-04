@@ -29,7 +29,8 @@ This is the tracked remediation register for the Central repository audit. A tas
 
 ## P1 — Entry-point and application-shell consolidation
 
-- [ ] Inventory every public HTML entry point and classify it as canonical, embedded workspace, standalone utility or legacy.
+- [x] Inventory every public HTML entry point and classify it as canonical, embedded workspace, standalone utility or legacy.
+  - Evidence: `docs/architecture/central-route-map.md` covers all 12 HTML files, including the GCE prototype and archived snapshot.
 - [x] Replace the stale root `index.html` static Trio Chat snapshot with a clear route/link to the canonical Central dashboard, preserving any historical snapshot under an explicitly archived path if needed.
   - Evidence: root now redirects to `dashboard/`; the 26 Nov snapshot is preserved at `archive/trio-chat-static-2026-11-26.html`.
 - [ ] Make the dashboard the single canonical application shell; ensure embedded workspaces do not recreate competing global navigation or state.
