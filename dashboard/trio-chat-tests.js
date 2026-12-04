@@ -392,3 +392,42 @@ function resCapture(){
   assert.equal(patch.status,403,"an agent identity token cannot inherit worker mutation privileges through a config collision");
   console.log("Worker/identity credential collision tests passed.");
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+
+(async()=>{
+  const code=fs.readFileSync(root+"/api/task.js","utf8");
+  const store=new Map();let writes=0;
+  const fakeFetch=async(url,opts={})=>{
+    const path=String(url).split("/contents/")[1];
+    if((opts.method||"GET")==="GET"){
+      const value=store.get(path);
+      return value?{status:200,ok:true,json:async()=>({sha:"sha-"+path,content:Buffer.from(JSON.stringify(value)).toString("base64")})}:{status:404,ok:false,json:async()=>({})};
+    }
+    if(opts.method==="PUT"){
+      if(store.has(path))return {status:422,ok:false,text:async()=>"file already exists"};
+      const body=JSON.parse(opts.body);
+      store.set(path,JSON.parse(Buffer.from(body.content,"base64").toString("utf8")));writes++;
+      return {status:200,ok:true,json:async()=>({commit:{sha:"task-create"}})};
+    }
+    throw Error("unexpected task storage operation");
+  };
+  const handler=loadApi(code,{TRIO_DAYNE_TOKEN:"dayne-secret",TRIO_GANG_TOKEN:"gang-secret",TRIO_CHATGPT_TOKEN:"chatgpt-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"},fakeFetch);
+  async function create(title,key){
+    const cap=resCapture();
+    await handler({method:"POST",headers:{authorization:"Bearer dayne-secret","idempotency-key":key},query:{},body:{title,description:"task description",assignee:"worker"}},cap.res);
+    return cap;
+  }
+  let r=await create("Repeatable task","task-create-1");
+  assert.equal(r.status,201,"first task create succeeds");
+  const id=r.json.task.id;
+  r=await create("Repeatable task","task-create-1");
+  assert.equal(r.status,200,"same task idempotency key returns the existing task");
+  assert.equal(r.json.idempotent,true,"task replay is marked idempotent");
+  assert.equal(r.json.task.id,id,"task replay preserves the original task ID");
+  assert.equal(writes,1,"task replay does not create another storage record");
+  r=await create("Different task","task-create-1");
+  assert.equal(r.status,409,"same task idempotency key cannot change the payload");
+  r=await create("Bad key","invalid key");
+  assert.equal(r.status,400,"invalid task idempotency key is rejected");
+  console.log("Task creation idempotency tests passed.");
+})().catch(e=>{console.error(e);process.exitCode=1});
