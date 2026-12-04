@@ -9,6 +9,8 @@ new Function(script);
 for(const id of ["newChat","settingsBtn","selectMode","send","searchMessagesBtn","connectAllBtn","folderAdd","connectDialog","searchDialog","folderDialog","apiToken","apiConnect","generateBtn","stopBtn","delegateBtn","taskMonitorBtn"])assert.ok(html.includes('id="'+id+'"'),"missing control "+id);
 for(const marker of ["trioNewChat","trioLocalAction","searchResults","Connect everything","branch-msg","bookmark-msg","reply-msg","edit-msg","data-localact","data-remoteact","generateResponse","streamModel","localStorage"])assert.ok(html.includes(marker),"missing behavior "+marker);
 assert.ok(html.includes("aria-label"),"controls expose accessible names");
+assert.ok(html.includes("function apiStatusUrl()"),"status diagnostics follow the configured API origin");
+assert.ok(html.includes('location.hostname.endsWith(".github.io")'),"GitHub Pages defaults to the Vercel API endpoint");
 assert.ok(html.includes("min-height:44px"),"touch target CSS");
 assert.ok(!html.includes("onmouseover"),"no hover-only event handlers");
 for(const file of ["api/trio.js","api/generate.js","api/task.js"]){const code=fs.readFileSync(root+"/"+file,"utf8");new Function("module","require","process","Buffer","fetch",code)}
@@ -199,4 +201,19 @@ function resCapture(){
   r=await patch("running");
   assert.equal(r.status,409,"terminal task cannot restart");
   console.log("Task lifecycle regression tests passed (valid transitions, audit events, no state regression).");
+})().catch(e=>{console.error(e);process.exitCode=1});
+
+(async()=>{
+  const env={TRIO_ALLOWED_ORIGINS:"https://gemquota.github.io",TRIO_DAYNE_TOKEN:"dayne-secret",TRIO_GANG_TOKEN:"gang-secret",TRIO_CHATGPT_TOKEN:"chatgpt-secret",TRIO_TASK_WORKER_TOKEN:"worker-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"};
+  for(const path of ["api/trio.js","api/task.js","api/generate.js","api/trio-status.js"]){
+    const code=fs.readFileSync(root+"/"+path,"utf8");
+    const handler=loadApi(code,env,async()=>{throw Error("preflight must not access upstream services")});
+    const allowed=resCapture();
+    await handler({method:"OPTIONS",headers:{origin:"https://gemquota.github.io"},query:{}},allowed.res);
+    assert.equal(allowed.status,204,path+" accepts preflight from configured Pages origin");
+    const denied=resCapture();
+    await handler({method:"OPTIONS",headers:{origin:"https://attacker.example"},query:{}},denied.res);
+    assert.equal(denied.status,403,path+" rejects unlisted browser origins");
+  }
+  console.log("Cross-origin API preflight tests passed (configured origin allowed; unlisted origin denied).");
 })().catch(e=>{console.error(e);process.exitCode=1});
