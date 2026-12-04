@@ -111,6 +111,15 @@ function resCapture(){
   assert.equal(read.json.conversation.revision,3,"revision is 1 create + 2 sends");
   assert.deepEqual(read.json.messages.map(m=>m.content).sort(),["first","second"],"read-back content matches what was sent");
   assert.equal(read.json.messages[0].author,"chatgpt","read-back author is the token identity");
+  // Two clients racing the same idempotency key must create one message.
+  const [sameA,sameB]=await Promise.all([
+    call({method:"POST",url:msgUrl,query:{path:msgPath},headers:{...authHeaders,"idempotency-key":"same-race"},body:{content:"same idempotent race"}}),
+    call({method:"POST",url:msgUrl,query:{path:msgPath},headers:{...authHeaders,"idempotency-key":"same-race"},body:{content:"same idempotent race"}})
+  ]);
+  assert.deepEqual([sameA.status,sameB.status].sort(),[200,201],"same-key concurrent submissions have one creator and one replay");
+  const afterRace=await call({method:"GET",url:"/api/trio/conversations/"+conv.id,query:{path:"conversations/"+conv.id},headers:authHeaders});
+  assert.equal(afterRace.json.messages.length,3,"same-key concurrent submissions create one message");
+  assert.equal(afterRace.json.conversation.revision,4,"same-key concurrent submissions increment revision once");
   // A persisted message whose conversation metadata update failed must be
   // repaired by an idempotent retry, without creating a duplicate message.
   let recovery=await call({method:"POST",url:"/api/trio/conversations",query:{path:"conversations"},headers:authHeaders,body:{title:"Partial write recovery"}});
