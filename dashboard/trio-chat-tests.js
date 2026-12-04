@@ -302,3 +302,15 @@ function resCapture(){
   assert.equal(react2.json.reactions.dayne,"👍","repeated reaction write is idempotent");
   console.log("Folder ownership, idempotency, bookmark and reaction tests passed.");
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+
+(async()=>{
+  const code=fs.readFileSync(root+"/api/generate.js","utf8");
+  let upstreamCalled=false;
+  const handler=loadApi(code,{TRIO_DAYNE_TOKEN:"dayne-secret",TRIO_GANG_TOKEN:"gang-secret",TRIO_CHATGPT_TOKEN:"chatgpt-secret",TRIO_MODEL_API_KEY:"provider-secret",TRIO_MODEL_DEFAULT:"test-model"},async()=>{upstreamCalled=true;throw Error("oversized request reached provider")});
+  const cap=resCapture();
+  await handler({method:"POST",headers:{authorization:"Bearer chatgpt-secret"},body:{messages:[{role:"user",content:"x".repeat(256*1024+1)}]}},cap.res);
+  assert.equal(cap.status,413,"oversized individual model message is rejected");
+  assert.equal(upstreamCalled,false,"oversized model request never reaches provider");
+  console.log("Model gateway payload limit test passed.");
+})().catch(e=>{console.error(e);process.exitCode=1});
