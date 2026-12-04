@@ -9,6 +9,17 @@ new Function(script);
 for(const id of ["newChat","settingsBtn","selectMode","send","searchMessagesBtn","connectAllBtn","folderAdd","connectDialog","searchDialog","folderDialog","apiToken","apiConnect","generateBtn","stopBtn","delegateBtn","taskMonitorBtn"])assert.ok(html.includes('id="'+id+'"'),"missing control "+id);
 for(const marker of ["trioNewChat","trioLocalAction","searchResults","Connect everything","branch-msg","bookmark-msg","reply-msg","edit-msg","data-localact","data-remoteact","generateResponse","streamModel","localStorage"])assert.ok(html.includes(marker),"missing behavior "+marker);
 assert.ok(html.includes("aria-label"),"controls expose accessible names");
+const shell=fs.readFileSync(root+"/index.html","utf8");
+assert.ok(shell.includes('agents:{title:"Agents",side:"left"'),"Agents workspace opens from the left");
+assert.ok(shell.includes('knowledge:{title:"Knowledge",side:"left"'),"Knowledge workspace opens from the left");
+assert.ok(shell.includes('engineering:{title:"Engineering",side:"right"'),"Engineering workspace opens from the right");
+assert.ok(shell.includes('collaboration:{title:"Collaboration",side:"right"'),"Collaboration workspace opens from the right");
+assert.ok(shell.includes('?embedded=1'),"embedded workspaces use the canonical shell mode");
+for(const page of ["architecture-observatory.html","repository-explorer.html","repository-review.html","changes.html"]){
+  const source=fs.readFileSync(root+"/"+page,"utf8");
+  assert.ok(source.includes("body.embedded .central-global-nav{display:none}"),page+" hides its standalone global navigation when embedded");
+}
+
 assert.ok(html.includes("function apiRootUrl(path)"),"all serverless API routes use the configured API origin");
 assert.ok(html.includes("function apiStatusUrl()"),"status diagnostics follow the configured API origin");
 assert.ok(html.includes('fetch(apiRootUrl("/api/generate")'),"generation uses the configured API origin");
