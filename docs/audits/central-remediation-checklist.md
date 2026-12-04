@@ -52,7 +52,7 @@ This is the tracked remediation register for the Central repository audit. A tas
 - [ ] Audit every API route for authentication, identity binding, ownership checks and participant/worker permissions.
 - [ ] Replace or formally constrain predefined shared identity tokens; document rotation, storage, revocation and scope.
 - [ ] Define a threat model for the server-side GitHub credential and enforce least privilege.
-- [ ] Link `CENTRAL_GITHUB_TOKEN` to the `central-trio-chat` Vercel project. The current project environment inventory contains the three identity tokens and the new CORS setting, but no project-level `CENTRAL_GITHUB_TOKEN`; authenticated storage operations will remain unavailable until the server-only credential is linked.
+- [ ] Verify the existing shared `CENTRAL_GITHUB_TOKEN` is injected into the `central-trio-chat` Production and Preview deployments, and that authenticated diagnostics report GitHub read `ok`. The project-level environment listing does not display shared variables, so it cannot prove the shared credential is absent. Do not create a duplicate token; the existing shared variable was previously linked by the user.
 - [ ] Formalise the public/private data boundary. The current Trio repository log is intentionally a public shared bus; bearer-token checks do not make its GitHub contents private. Keep private rooms, sensitive drafts and operational secrets out of this repository until a private storage adapter and per-room authorization exist.
   - Evidence: documented this limitation in `trio-chat/BACKEND_SETUP.md`; actual private-room storage remains unimplemented.
 - [ ] Add automated secret scanning and public-data hygiene checks to CI.
