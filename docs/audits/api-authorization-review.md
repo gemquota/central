@@ -31,7 +31,7 @@ The API's identity and ownership checks are useful application-level controls, b
 ### Fixed in this review
 
 - Chat renderers now HTML-escape dynamic message and local-chat IDs before inserting them into `data-*` attributes. Message content and visible labels already pass through text escaping/formatting. Regression assertions guard the attribute sinks.
-- Task creation now validates any supplied source conversation and message: the conversation must exist, the creating identity must be a participant or creator, and the source message must exist and not be deleted. A source message without a source conversation is rejected. Regression tests cover authorized, unauthorized, missing and deleted sources.
+- Task creation now supports identity-scoped idempotency keys. Replays with the same key and payload return the original task; same-key/different-payload requests conflict; malformed or oversized keys are rejected. The task ID is derived from a hash of identity plus key, and raw keys are not persisted.\n- Task creation now validates any supplied source conversation and message: the conversation must exist, the creating identity must be a participant or creator, and the source message must exist and not be deleted. A source message without a source conversation is rejected. Regression tests cover authorized, unauthorized, missing and deleted sources.
 - Worker-token reads were previously able to retrieve any task by ID, including tasks assigned to a human identity.
 - Worker-token status updates were previously able to mutate any task by ID, including tasks not assigned to the worker.
 - Worker reads and updates now reject tasks unless `assignee === "worker"`. Regression tests cover both denied cases and the valid worker-assigned case.
