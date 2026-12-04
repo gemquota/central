@@ -6,6 +6,11 @@ on:
     paths:
       - "dashboard/**"
       - ".github/workflows/deploy-central-dashboard.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - ".github/workflows/deploy-central-dashboard.yml"
   workflow_dispatch:
 
 permissions:
@@ -49,9 +54,10 @@ jobs:
           assert pages, "No dashboard pages found"
           checks = []
           for page in pages:
-              blocks = re.findall(r"<script>(.*?)</script>", page.read_text(encoding="utf-8"), re.S)
+              blocks = re.findall(r"<script\\b[^>]*>(.*?)</script>", page.read_text(encoding="utf-8"), re.S | re.I)
               for index, block in enumerate(blocks):
-                  target = Path("/tmp") / f"{page.stem}-{index}.js"
+                  assert not block.lstrip().lower().startswith("<script"), f"{page} contains a nested script opener in block {index}"
+              target = Path("/tmp") / f"{page.stem}-{index}.js"
                   target.write_text(block, encoding="utf-8")
                   checks.append(f"{page}:{index}\t{target}")
           assert checks, "No inline application scripts found"
@@ -70,10 +76,12 @@ jobs:
           done < /tmp/dashboard-script-checks.tsv
 
       - name: Upload dashboard artifact
+        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v3
         with:
           path: dashboard
 
       - name: Deploy to GitHub Pages
+        if: github.event_name != 'pull_request'
         id: deployment
         uses: actions/deploy-pages@v4
