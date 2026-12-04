@@ -30,6 +30,7 @@ The API's identity and ownership checks are useful application-level controls, b
 
 ### Fixed in this review
 
+- Chat renderers now HTML-escape dynamic message and local-chat IDs before inserting them into `data-*` attributes. Message content and visible labels already pass through text escaping/formatting. Regression assertions guard the attribute sinks.
 - Task creation now validates any supplied source conversation and message: the conversation must exist, the creating identity must be a participant or creator, and the source message must exist and not be deleted. A source message without a source conversation is rejected. Regression tests cover authorized, unauthorized, missing and deleted sources.
 - Worker-token reads were previously able to retrieve any task by ID, including tasks assigned to a human identity.
 - Worker-token status updates were previously able to mutate any task by ID, including tasks not assigned to the worker.
@@ -48,6 +49,7 @@ The API's identity and ownership checks are useful application-level controls, b
 
 ## Required next controls
 
+- The frontend stores Trio bearer tokens in browser `localStorage`. Any script executing in the dashboard origin can read them; an XSS bug, compromised dependency or hostile browser extension could expose the token. Define a token-storage and Content Security Policy strategy, and consider short-lived credentials with revocation. Do not mistake localStorage for secure secret storage.
 1. Validate task source conversation membership and source-message ownership/existence at task creation.
 2. Decide whether archived conversations are mutable and encode that policy in route guards and tests.
 3. Decide whether any conversation operations require creator/owner privileges rather than participant privileges.
