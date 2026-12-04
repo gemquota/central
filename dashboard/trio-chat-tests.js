@@ -354,3 +354,22 @@ function resCapture(){
   assert.equal(r.status,404,"deleted source messages cannot be attached to tasks");
   console.log("Task source-reference authorization tests passed.");
 })().catch(e=>{console.error(e);process.exitCode=1});
+
+
+(async()=>{
+  const env={TRIO_DAYNE_TOKEN:"duplicate-secret",TRIO_GANG_TOKEN:"duplicate-secret",TRIO_CHATGPT_TOKEN:"unique-secret",CENTRAL_GITHUB_TOKEN:"gh-secret"};
+  const cases=[
+    ["api/trio.js",{method:"GET",url:"/api/trio",query:{path:""},headers:{authorization:"Bearer duplicate-secret"}}],
+    ["api/task.js",{method:"GET",query:{id:"task_any"},headers:{authorization:"Bearer duplicate-secret"}}],
+    ["api/generate.js",{method:"POST",headers:{authorization:"Bearer duplicate-secret"},body:{messages:[{role:"user",content:"hello"}]}}],
+    ["api/trio-status.js",{method:"GET",headers:{authorization:"Bearer duplicate-secret"}}]
+  ];
+  for(const [path,request] of cases){
+    const code=fs.readFileSync(root+"/"+path,"utf8");
+    const handler=loadApi(code,env,async()=>{throw Error("ambiguous identity must not reach storage or provider")});
+    const cap=resCapture();
+    await handler(request,cap.res);
+    assert.equal(cap.status,401,path+" rejects duplicate configured identity secrets");
+  }
+  console.log("Duplicate identity-token configuration tests passed across all API handlers.");
+})().catch(e=>{console.error(e);process.exitCode=1});
