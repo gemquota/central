@@ -33,7 +33,8 @@ This is the tracked remediation register for the Central repository audit. A tas
   - Evidence: `docs/architecture/central-route-map.md` covers all 12 HTML files, including the GCE prototype and archived snapshot.
 - [x] Replace the stale root `index.html` static Trio Chat snapshot with a clear route/link to the canonical Central dashboard, preserving any historical snapshot under an explicitly archived path if needed.
   - Evidence: root now redirects to `dashboard/`; the 26 Nov snapshot is preserved at `archive/trio-chat-static-2026-11-26.html`.
-- [ ] Make the dashboard the single canonical application shell; ensure embedded workspaces do not recreate competing global navigation or state.
+- [x] Make the dashboard the single canonical application shell; ensure embedded workspaces do not recreate competing global navigation or state.
+  - Evidence: `dashboard/index.html` owns the persistent chat, command drawer and four workspace tabs; Agents/Knowledge open left, Engineering/Collaboration open right, and embedded workbenches hide their standalone global navigation. Static regression assertions added; browser interaction checks remain open.
 - [x] Resolve repository data-source ownership: dashboard GitHub API/raw content source now points to `gemquota/central`, matching the Trio API backend.
   - Evidence: `dashboard/index.html` source constants updated; `scripts/validate_dashboard.py` now guards against regression.
 - [x] Document the route map, workspace ownership and supported standalone URLs.
