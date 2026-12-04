@@ -22,6 +22,8 @@ This is the tracked remediation register for the Central repository audit. A tas
 - [ ] Test embedded pages/iframes for correct sizing, loading, error states and navigation without duplicate shells.
 - [ ] Test persistent chat interactions from the actual UI: create, select, rename, archive, pin, folder, search, send, edit, delete, branch, bookmark and reactions.
 - [ ] Add browser-level regression coverage for touch targets, keyboard access, focus management and no hover-only controls.
+- [ ] Verify GitHub Pages can reach the Vercel API end-to-end, including CORS preflight, shared reads/writes, task delegation and generation.
+  - Implementation: frontend now routes chat, task, generation and diagnostics through the configured API origin; all four API handlers now apply the configured CORS allowlist. `TRIO_ALLOWED_ORIGINS=https://gemquota.github.io` has been added to Vercel Production and Preview; deployment and live browser verification pending.
 
 ## P1 — Entry-point and application-shell consolidation
 
@@ -50,6 +52,7 @@ This is the tracked remediation register for the Central repository audit. A tas
 - [ ] Audit every API route for authentication, identity binding, ownership checks and participant/worker permissions.
 - [ ] Replace or formally constrain predefined shared identity tokens; document rotation, storage, revocation and scope.
 - [ ] Define a threat model for the server-side GitHub credential and enforce least privilege.
+- [ ] Link `CENTRAL_GITHUB_TOKEN` to the `central-trio-chat` Vercel project. The current project environment inventory contains the three identity tokens and the new CORS setting, but no project-level `CENTRAL_GITHUB_TOKEN`; authenticated storage operations will remain unavailable until the server-only credential is linked.
 - [ ] Formalise the public/private data boundary. The current Trio repository log is intentionally a public shared bus; bearer-token checks do not make its GitHub contents private. Keep private rooms, sensitive drafts and operational secrets out of this repository until a private storage adapter and per-room authorization exist.
   - Evidence: documented this limitation in `trio-chat/BACKEND_SETUP.md`; actual private-room storage remains unimplemented.
 - [ ] Add automated secret scanning and public-data hygiene checks to CI.
