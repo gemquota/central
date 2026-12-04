@@ -79,13 +79,30 @@ module.exports=async function(req,res){
   if(parts[0]==="folders"&&parts.length===1&&req.method==="GET"){
     if(!who)return json(res,401,{error:"Authentication required"});
     const f=await readFile("trio-chat/folders.json");
-    return json(res,200,{folders:f||[]});
+    // Folder metadata is user-owned even though the backing repository is shared.
+    return json(res,200,{folders:(f||[]).filter(folder=>folder.created_by===who)});
   }
   if(parts[0]==="folders"&&parts.length===1&&req.method==="POST"){
     if(!who)return json(res,401,{error:"Authentication required"});
-    const folder={id:"f_"+require("crypto").randomUUID().replace(/-/g,""),name:cleanTitle(req.body?.name),created_by:who,created_at:new Date().toISOString()};
-    const saved=await putJsonWithRetry("trio-chat/folders.json",(old)=>{const folders=old||[];folders.push(folder);return folders});
-    return json(res,201,{folder,commit:saved.commit});
+    const name=String(req.body?.name||"").trim().slice(0,80);
+    if(!name)return json(res,400,{error:"Folder name is required"});
+    const idem=String(req.headers["idempotency-key"]||req.body?.idempotency_key||"").slice(0,100);
+    if(idem&&!/^[a-zA-Z0-9_-]{1,100}$/.test(idem))return json(res,400,{error:"Invalid idempotency key"});
+    const idemHash=idem?require("crypto").createHash("sha256").update(who+":"+idem).digest("hex"):null;
+    const folder={id:"f_"+require("crypto").randomUUID().replace(/-/g,""),name,created_by:who,created_at:new Date().toISOString(),...(idemHash?{idempotency_hash:idemHash}:{})};
+    const saved=await putJsonWithRetry("trio-chat/folders.json",(old)=>{
+      const folders=old||[];
+      if(idemHash){
+        const existing=folders.find(x=>x.created_by===who&&x.idempotency_hash===idemHash);
+        if(existing){
+          if(existing.name!==name)throw errWithStatus("Idempotency key already used with a different folder name",409);
+          return folders;
+        }
+      }
+      folders.push(folder);return folders;
+    });
+    const result=saved.data.find(x=>x.id===folder.id)||saved.data.find(x=>idemHash&&x.created_by===who&&x.idempotency_hash===idemHash);
+    return json(res,result.id===folder.id?201:200,{folder:result,idempotent:result.id!==folder.id,commit:saved.commit});
   }
   if(req.method==="GET"&&parts[0]==="conversations"&&parts.length===1){
     if(!who)return json(res,401,{error:"Authentication required"});
@@ -124,6 +141,11 @@ module.exports=async function(req,res){
       if(b.folder_id!==undefined){
         const folderId=String(b.folder_id||"");
         if(folderId&&!/^f_[a-zA-Z0-9_-]{1,80}$/.test(folderId))throw errWithStatus("Invalid folder ID",400);
+        if(folderId){
+          const folders=await readFile("trio-chat/folders.json")||[];
+          if(!folders.some(folder=>folder.id===folderId&&folder.created_by===who))
+            throw errWithStatus("Folder not found or access denied",403);
+        }
         fresh.folder_id=folderId||null;
       }
       fresh.updated_at=new Date().toISOString();
