@@ -45,7 +45,7 @@ function fakeGithub(){
       return {status:200,ok:true,json:async()=>({sha:e.sha,content:enc(e.data)}),text:async()=>""};
     }
     if(method==="PUT"){
-      if(failNextConversationMetaPut&&/\\/conversation\\.json$/.test(path)){
+      if(failNextConversationMetaPut&&path.endsWith("/conversation.json")){
         failNextConversationMetaPut=false;
         return {status:500,ok:false,json:async()=>({message:"Injected metadata write failure"}),text:async()=>"Injected metadata write failure"};
       }
