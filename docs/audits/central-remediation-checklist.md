@@ -29,7 +29,8 @@ This is the tracked remediation register for the Central repository audit. A tas
 - [x] Replace the stale root `index.html` static Trio Chat snapshot with a clear route/link to the canonical Central dashboard, preserving any historical snapshot under an explicitly archived path if needed.
   - Evidence: root now redirects to `dashboard/`; the 26 Nov snapshot is preserved at `archive/trio-chat-static-2026-11-26.html`.
 - [ ] Make the dashboard the single canonical application shell; ensure embedded workspaces do not recreate competing global navigation or state.
-- [ ] Resolve repository data-source ownership: `dashboard/index.html` currently hardcodes `DayneK/Central` for its GitHub API/raw content source while this deployment lives in `gemquota/central`. Confirm whether this split is intentional; otherwise use explicit repository configuration and test it.
+- [x] Resolve repository data-source ownership: dashboard GitHub API/raw content source now points to `gemquota/central`, matching the Trio API backend.
+  - Evidence: `dashboard/index.html` source constants updated; `scripts/validate_dashboard.py` now guards against regression.
 - [ ] Document the route map, workspace ownership and supported standalone URLs.
 
 ## P1 — Trio API correctness and persistence
