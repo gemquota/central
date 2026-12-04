@@ -217,6 +217,9 @@ function resCapture(){
     const denied=resCapture();
     await handler({method:"OPTIONS",headers:{origin:"https://attacker.example"},query:{}},denied.res);
     assert.equal(denied.status,403,path+" rejects unlisted browser origins");
+    const sameOrigin=resCapture();
+    await handler({method:"OPTIONS",headers:{origin:"https://central-trio-chat.vercel.app",host:"central-trio-chat.vercel.app","x-forwarded-proto":"https"},query:{}},sameOrigin.res);
+    assert.equal(sameOrigin.status,204,path+" accepts same-origin Vercel preflight without listing every deployment hostname");
   }
   console.log("Cross-origin API preflight tests passed (configured origin allowed; unlisted origin denied).");
 })().catch(e=>{console.error(e);process.exitCode=1});
