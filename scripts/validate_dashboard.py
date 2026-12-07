@@ -61,6 +61,7 @@ def main() -> None:
 
     run([node, "--check", str(DASHBOARD / "gce" / "app.js")])
     run([node, "--check", str(DASHBOARD / "operations.js")])
+    run([node, "--check", str(DASHBOARD / "central-context.js")])
     dashboard_source = (DASHBOARD / "index.html").read_text(encoding="utf-8")
     if 'var O="gemquota",R="central",B="main"' not in dashboard_source:
         raise SystemExit("Central dashboard repository source must match gemquota/central")
