@@ -5,6 +5,13 @@ on:
     branches: [main]
     paths:
       - "dashboard/**"
+      - "scripts/validate_dashboard.py"
+      - ".github/workflows/deploy-central-dashboard.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "dashboard/**"
+      - "scripts/validate_dashboard.py"
       - ".github/workflows/deploy-central-dashboard.yml"
   workflow_dispatch:
 
@@ -14,15 +21,13 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "central-dashboard-pages"
+  group: "central-dashboard-pages-${{ github.ref }}"
   cancel-in-progress: true
 
 jobs:
-  build-and-deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -32,42 +37,22 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Validate dashboard files and JavaScript syntax
+        run: python3 scripts/validate_dashboard.py
+
+  deploy:
+    if: github.event_name != 'pull_request'
+    needs: validate
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
-
-      - name: Validate dashboard files and JavaScript syntax
-        run: |
-          set -e
-          test -s dashboard/index.html
-          grep -qi 'Knowledge workspace' dashboard/index.html
-          grep -q 'api.github.com/repos/' dashboard/index.html
-          python3 - <<'PY'
-          import re
-          from pathlib import Path
-
-          pages = sorted(Path("dashboard").glob("*.html"))
-          assert pages, "No dashboard pages found"
-          checks = []
-          for page in pages:
-              blocks = re.findall(r"<script>(.*?)</script>", page.read_text(encoding="utf-8"), re.S)
-              for index, block in enumerate(blocks):
-                  target = Path("/tmp") / f"{page.stem}-{index}.js"
-                  target.write_text(block, encoding="utf-8")
-                  checks.append(f"{page}:{index}\t{target}")
-          assert checks, "No inline application scripts found"
-          Path("/tmp/dashboard-script-checks.tsv").write_text("\n".join(checks) + "\n", encoding="utf-8")
-          print(f"Checking {len(checks)} inline script block(s) across {len(pages)} page(s)")
-          PY
-          test -s dashboard/gce/index.html
-          test -s dashboard/gce/app.js
-          grep -q 'src="./app.js"' dashboard/gce/index.html
-          node --check dashboard/gce/app.js
-          node --check dashboard/operations.js
-          node --test tests/js/operations.test.mjs
-          while IFS=$'\t' read -r origin target; do
-            echo "node --check ${origin%%:*}"
-            node --check "$target"
-          done < /tmp/dashboard-script-checks.tsv
 
       - name: Upload dashboard artifact
         uses: actions/upload-pages-artifact@v3

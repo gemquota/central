@@ -4,7 +4,7 @@ const AUTHOR_TOKENS={dayne:process.env.TRIO_DAYNE_TOKEN,gang:process.env.TRIO_GA
 const MAX_BODY=256*1024;
 const headers={"Accept":"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"};
 function json(res,status,data){res.status(status).setHeader("Content-Type","application/json; charset=utf-8");res.end(JSON.stringify(data))}
-function auth(req){const h=req.headers.authorization||'';const token=h.startsWith('Bearer ')?h.slice(7):'';for(const [name,value] of Object.entries(AUTHOR_TOKENS)){if(value&&token===value)return name}return null}
+function auth(req){const h=req.headers.authorization||'';const token=h.startsWith('Bearer ')?h.slice(7):'';const configured=Object.entries(AUTHOR_TOKENS).filter(([,value])=>typeof value==="string"&&value.length>0);if(new Set(configured.map(([,value])=>value)).size!==configured.length)return null;for(const [name,value] of configured){if(token===value)return name}return null}
 async function gh(path,method="GET",body){if(!process.env.CENTRAL_GITHUB_TOKEN)throw Object.assign(Error("Server GitHub credential is not configured"),{status:503});const r=await fetch(BASE+path,{method,headers:{...headers,"Authorization":"Bearer "+process.env.CENTRAL_GITHUB_TOKEN,...(body?{"Content-Type":"application/json"}:{})},body:body?JSON.stringify(body):undefined});if(r.status===404)return null;if(!r.ok){const e=Error("GitHub API "+r.status+": "+(await r.text()).slice(0,300));e.status=r.status;throw e}return r.json()}
 async function readFile(path){const x=await gh(path);if(!x)return null;return JSON.parse(Buffer.from(x.content,'base64').toString('utf8'))}
 async function putFile(path,data,sha){const body={message:'Trio API: '+path.split('/').pop(),content:Buffer.from(JSON.stringify(data,null,2)).toString('base64')};if(sha)body.sha=sha;return gh(path,'PUT',body)}
@@ -43,11 +43,12 @@ async function putJsonWithRetry(path,mutate,attempts){
 }
 module.exports=async function(req,res){
  const origin=req.headers.origin;
- if(origin&&process.env.TRIO_ALLOWED_ORIGINS){
-   const allowed=process.env.TRIO_ALLOWED_ORIGINS.split(",").map(x=>x.trim());
-   if(!allowed.includes(origin)){res.status(403).end("Origin denied");return}
-   res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin");
- }
+ const host=req.headers["x-forwarded-host"]||req.headers.host;
+ const protocol=req.headers["x-forwarded-proto"]||"https";
+ const sameOrigin=!!origin&&!!host&&origin===protocol+"://"+host;
+ const allowed=(process.env.TRIO_ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);
+ if(origin&&!sameOrigin&&!allowed.includes(origin)){res.status(403).end("Origin denied");return}
+ if(origin&&(sameOrigin||allowed.includes(origin))){res.setHeader("Access-Control-Allow-Origin",origin);res.setHeader("Vary","Origin")}
  res.setHeader("Access-Control-Allow-Headers","Authorization,Content-Type,Idempotency-Key");
  res.setHeader("Access-Control-Allow-Methods","GET,POST,PATCH,DELETE,OPTIONS");
  if(req.method==="OPTIONS"){res.status(204).end();return}
@@ -78,13 +79,30 @@ module.exports=async function(req,res){
   if(parts[0]==="folders"&&parts.length===1&&req.method==="GET"){
     if(!who)return json(res,401,{error:"Authentication required"});
     const f=await readFile("trio-chat/folders.json");
-    return json(res,200,{folders:f||[]});
+    // Folder metadata is user-owned even though the backing repository is shared.
+    return json(res,200,{folders:(f||[]).filter(folder=>folder.created_by===who)});
   }
   if(parts[0]==="folders"&&parts.length===1&&req.method==="POST"){
     if(!who)return json(res,401,{error:"Authentication required"});
-    const folder={id:"f_"+require("crypto").randomUUID().replace(/-/g,""),name:cleanTitle(req.body?.name),created_by:who,created_at:new Date().toISOString()};
-    const saved=await putJsonWithRetry("trio-chat/folders.json",(old)=>{const folders=old||[];folders.push(folder);return folders});
-    return json(res,201,{folder,commit:saved.commit});
+    const name=String(req.body?.name||"").trim().slice(0,80);
+    if(!name)return json(res,400,{error:"Folder name is required"});
+    const idem=String(req.headers["idempotency-key"]||req.body?.idempotency_key||"").slice(0,100);
+    if(idem&&!/^[a-zA-Z0-9_-]{1,100}$/.test(idem))return json(res,400,{error:"Invalid idempotency key"});
+    const idemHash=idem?require("crypto").createHash("sha256").update(who+":"+idem).digest("hex"):null;
+    const folder={id:"f_"+require("crypto").randomUUID().replace(/-/g,""),name,created_by:who,created_at:new Date().toISOString(),...(idemHash?{idempotency_hash:idemHash}:{})};
+    const saved=await putJsonWithRetry("trio-chat/folders.json",(old)=>{
+      const folders=old||[];
+      if(idemHash){
+        const existing=folders.find(x=>x.created_by===who&&x.idempotency_hash===idemHash);
+        if(existing){
+          if(existing.name!==name)throw errWithStatus("Idempotency key already used with a different folder name",409);
+          return folders;
+        }
+      }
+      folders.push(folder);return folders;
+    });
+    const result=saved.data.find(x=>x.id===folder.id)||saved.data.find(x=>idemHash&&x.created_by===who&&x.idempotency_hash===idemHash);
+    return json(res,result.id===folder.id?201:200,{folder:result,idempotent:result.id!==folder.id,commit:saved.commit});
   }
   if(req.method==="GET"&&parts[0]==="conversations"&&parts.length===1){
     if(!who)return json(res,401,{error:"Authentication required"});
@@ -115,6 +133,8 @@ module.exports=async function(req,res){
   if(req.method==="PATCH"&&parts.length===2){
     if(!who)return json(res,401,{error:"Authentication required"});
     const b=req.body||{};
+    const requestedFolderId=b.folder_id===undefined?"":String(b.folder_id||"");
+    const ownedFolders=requestedFolderId?((await readFile("trio-chat/folders.json"))||[]):[];
     const saved=await putJsonWithRetry(metaPath,(fresh)=>{
       if(!fresh)throw errWithStatus("Conversation not found",404);
       if(b.title)fresh.title=cleanTitle(b.title);
@@ -123,6 +143,8 @@ module.exports=async function(req,res){
       if(b.folder_id!==undefined){
         const folderId=String(b.folder_id||"");
         if(folderId&&!/^f_[a-zA-Z0-9_-]{1,80}$/.test(folderId))throw errWithStatus("Invalid folder ID",400);
+        if(folderId&&!ownedFolders.some(folder=>folder.id===folderId&&folder.created_by===who))
+          throw errWithStatus("Folder not found or access denied",403);
         fresh.folder_id=folderId||null;
       }
       fresh.updated_at=new Date().toISOString();
@@ -149,22 +171,44 @@ module.exports=async function(req,res){
     if(!validId(mid))return json(res,400,{error:"Invalid idempotency key"});
     const m={id:mid,author:who,created_at:new Date().toISOString(),content,reply_to:b.reply_to||null};
     const mp="trio-chat/conversations/"+id+"/messages/"+mid+".json";
-    const exists=await readFile(mp);
-    if(exists){
-      if(exists.content!==content)return json(res,409,{error:"Idempotency key already used with different content"});
-      return json(res,200,{message:exists,idempotent:true});
+    // The message file is the source of truth. The conversation metadata update
+    // is a recoverable index touch: a retry after a partial failure repairs it.
+    // Keep a bounded deduplication window so idempotent replays do not inflate
+    // the conversation revision while avoiding unbounded metadata growth.
+    const existing=await readFile(mp);
+    let created=false;
+    let savedMsg={data:existing,commit:null};
+    const validateReplay=(fresh)=>{
+      if(fresh.author!==who||fresh.content!==content||(fresh.reply_to||null)!==(m.reply_to||null))
+        throw errWithStatus("Idempotency key already used with a different message",409);
+    };
+    if(existing){
+      validateReplay(existing);
+    }else{
+      savedMsg=await putJsonWithRetry(mp,(fresh)=>{
+        if(fresh){validateReplay(fresh);created=false;return fresh;}
+        created=true;return m;
+      });
     }
-    const savedMsg=await putFile(mp,m);
+    const message=savedMsg.data;
     const savedMeta=await putJsonWithRetry(metaPath,(fresh)=>{
       if(!fresh)throw errWithStatus("Conversation not found",404);
-      fresh.updated_at=m.created_at;fresh.revision=(fresh.revision||0)+1;return fresh;
+      const recent=Array.isArray(fresh.recent_message_ids)?fresh.recent_message_ids:[];
+      if(!recent.includes(message.id)){
+        fresh.recent_message_ids=[...recent,message.id].slice(-256);
+        if(!fresh.updated_at||message.created_at>fresh.updated_at)fresh.updated_at=message.created_at;
+        fresh.revision=(fresh.revision||0)+1;
+      }
+      return fresh;
     });
-    return json(res,201,{message:m,revision:savedMeta.data.revision,commit:savedMsg&&savedMsg.commit&&savedMsg.commit.sha});
+    return json(res,created?201:200,{message,idempotent:!created,revision:savedMeta.data.revision,commit:savedMsg.commit||savedMeta.commit});
   }
   if(parts[2]==="bookmarks"&&parts.length===3&&req.method==="POST"){
     if(!who)return json(res,401,{error:"Authentication required"});
     const b=req.body||{},message_id=String(b.message_id||"");
     if(!validId(message_id))return json(res,400,{error:"Valid message ID required"});
+    const targetMessage=await readFile("trio-chat/conversations/"+id+"/messages/"+message_id+".json");
+    if(!targetMessage||targetMessage.deleted)return json(res,404,{error:"Message not found"});
     const saved=await putJsonWithRetry(metaPath,(fresh)=>{
       if(!fresh)throw errWithStatus("Conversation not found",404);
       fresh.bookmarks=fresh.bookmarks||{};fresh.bookmarks[who]=fresh.bookmarks[who]||[];

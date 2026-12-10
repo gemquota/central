@@ -70,6 +70,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
+      - name: Validate dashboard HTML and JavaScript
+        run: python scripts/validate_dashboard.py
       - name: Validate agent workspaces and communication data
         run: python scripts/agent_workspace.py validate
       - name: Validate explicit semantic substrate
