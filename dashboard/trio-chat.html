@@ -149,7 +149,58 @@ $("attachBtn").onclick=()=>$("fileInput").click();
 $("fileInput").onchange=async e=>{selectedFiles=[...selectedFiles,...e.target.files];$("attachmentList").textContent=selectedFiles.map(f=>f.name+" · "+f.size+" bytes").join(" | ");for(const file of selectedFiles){if(file.size>100000){$("hint").textContent="File too large for inline draft (100 KB max). Upload storage requires a configured integration.";continue}if(file.type.startsWith("text/")||/\\.(md|txt|json|csv|js|ts|py|html|css|log)$/i.test(file.name)){const text=await file.text();$("draft").value+="\n\n[Attachment: "+file.name+"]\n"+text}}};
 $("mentionBtn").onclick=()=>{const who=prompt("Mention agent: dayne, gang, chatgpt","gang");if(who&&["dayne","gang","chatgpt"].includes(who.toLowerCase()))$("draft").value+=" @"+who.toLowerCase()+" "};
 $("delegateBtn").onclick=async()=>{const title=$("draft").value.trim();if(!title){$("hint").textContent="Write a task description first.";return}try{const r=await apiTaskFetch("",{method:"POST",body:JSON.stringify({title:title.slice(0,160),description:title,assignee:"worker",conversation_id:S.selected.startsWith("c_")?S.selected:null,context:SREMOTE.current?.messages.slice(-8)||[]})});localStorage.setItem("trio-last-task",r.task.id);$("hint").textContent="Task "+r.task.id+" · "+r.task.status+(r.task.dispatch_error?" · "+r.task.dispatch_error:"");}catch(e){$("hint").textContent="Delegation unavailable · "+e.message}};
-async function generateResponse(){if(!apiPrefs.token||!S.selected.startsWith("c_")){$("hint").textContent="Connect shared API and select a shared conversation first.";return}if(generationController)return;generationController=new AbortController();$("stopBtn").disabled=false;$("generateBtn").disabled=true;$("hint").textContent="Generating…";try{const messages=SREMOTE.current.messages.map(m=>({role:m.author==="dayne"?"user":"assistant",content:m.content}));messages.unshift({role:"system",content:"You are participating in the Trio shared conversation. Be concise, candid, and collaborative."});const response=await fetch(apiRootUrl("/api/generate"),{method:"POST",headers:{Authorization:"Bearer "+apiPrefs.token,"Content-Type":"application/json"},body:JSON.stringify({messages}),signal:generationController.signal});if(!response.ok){const e=await response.json().catch(()=>({}));throw Error(e.error||"HTTP "+response.status)}const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="",text="";while(true){const v=await reader.read();if(v.done)break;buffer+=decoder.decode(v.value,{stream:true});let pos;while((pos=buffer.indexOf("\n"))>=0){const line=buffer.slice(0,pos).trim();buffer=buffer.slice(pos+1);if(!line.startsWith("data:"))continue;const data=line.slice(5).trim();if(data==="[DONE]")continue;try{text+=JSON.parse(data).text||""}catch(e){}}}$("draft").value=text;const saved=await apiFetch("conversations/"+S.selected+"/messages",{method:"POST",body:JSON.stringify({content:text,idempotency_key:"gen-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)})});SREMOTE.current.messages.push(saved.message);$("draft").value="";renderMessages();$("hint").textContent="Response committed to shared conversation."}catch(e){$("hint").textContent=e.name==="AbortError"?"Generation stopped.":"Generation failed · "+e.message}finally{generationController=null;$("stopBtn").disabled=true;$("generateBtn").disabled=false}}
+function localAssistantReply(messages){
+ const recent=(messages||[]).slice(-12).filter(m=>m&&typeof m.content==="string");
+ const latest=[...recent].reverse().find(m=>m.role==="user"||m.author===S.client||m.author==="dayne");
+ const prompt=(latest?.content||"").trim();
+ const lower=prompt.toLowerCase();
+ if(!prompt)return "Local mode is ready. Send a message or use /help to see the built-in commands.";
+ if(/^\/(help|\?)\b/.test(lower))return "Local mode commands:\n\n• /summary: extractive summary of the recent conversation\n• /todo: collect likely action items from recent messages\n• /status: show the local conversation state\n\nThis mode needs no model key. It does not provide free-form AI reasoning.";
+ if(/^\/summary\b/.test(lower)||/\b(summarize|summary)\b/.test(lower)){
+  const lines=recent.slice(-8).map(m=>{const who=m.author||m.role||"message";return "• "+who+": "+m.content.replace(/\s+/g," ").slice(0,260)});return lines.length?"Recent conversation (extractive):\n\n"+lines.join("\n"):"There is no conversation history to summarize.";
+ }
+ if(/^\/todo\b/.test(lower)||/\b(todo|action items|next steps)\b/.test(lower)){
+  const candidates=recent.flatMap(m=>(m.content.match(/[^\n.!?]*(?:need to|needs to|must|should|todo|TODO|fix|implement|deploy|verify|check)[^\n.!?]*/g)||[]).map(x=>x.trim()).filter(Boolean));
+  const unique=[...new Set(candidates)].slice(-10);return unique.length?"Potential action items (keyword-based, review before trusting):\n\n"+unique.map(x=>"☐ "+x.slice(0,240)).join("\n"):"No obvious action-item phrases found in the recent messages.";
+ }
+ if(/^\/status\b/.test(lower))return "Local chat is active. Messages can be saved on this device. Model generation is not connected, so this response comes from the built-in rule-based helper.";
+ const arithmetic=prompt.match(/^\s*(?:what is|calculate)?\s*(-?\d+(?:\.\d+)?)\s*([+*/-])\s*(-?\d+(?:\.\d+)?)\s*\??\s*$/i);
+ if(arithmetic){const a=Number(arithmetic[1]),b=Number(arithmetic[3]),op=arithmetic[2],v=op==="+"?a+b:op==="-"?a-b:op==="*"?a*b:b===0?null:a/b;return v===null?"Division by zero is undefined.":String(v);}
+ return "I received your message and can keep it in this conversation, but this chat is currently in **local mode**. There is no model connected, so I won't pretend to have generated an intelligent answer.\n\nBuilt-in commands: **/summary**, **/todo**, **/status**, **/help**. Real free-form responses require an available model runtime or provider.";
+}
+async function generateResponse(){
+ if(generationController)return;
+ const isRemote=S.selected.startsWith("c_");
+ const source=isRemote?(SREMOTE.current?.messages||[]):(TRIO_LOCAL.chats.find(c=>c.id===S.selected)?.messages||[]);
+ if(!source.length){$("hint").textContent="Nothing to respond to yet.";return}
+ generationController=new AbortController();$("stopBtn").disabled=false;$("generateBtn").disabled=true;
+ try{
+  let answer="",mode="local";
+  const messages=source.map(m=>({role:m.author==="dayne"||m.author===S.client?"user":"assistant",author:m.author,content:m.content}));
+  if(apiPrefs.token&&isRemote){
+   try{
+    $("hint").textContent="Checking model availability…";
+    const requestMessages=messages.map(m=>({role:m.role,content:m.content}));
+    requestMessages.unshift({role:"system",content:"You are participating in the Trio shared conversation. Be concise, candid, and collaborative."});
+    const response=await fetch(apiRootUrl("/api/generate"),{method:"POST",headers:{Authorization:"Bearer "+apiPrefs.token,"Content-Type":"application/json"},body:JSON.stringify({messages:requestMessages}),signal:generationController.signal});
+    if(response.ok){const reader=response.body.getReader(),decoder=new TextDecoder();let buffer="";while(true){const v=await reader.read();if(v.done)break;buffer+=decoder.decode(v.value,{stream:true});let pos;while((pos=buffer.indexOf("\n"))>=0){const line=buffer.slice(0,pos).trim();buffer=buffer.slice(pos+1);if(!line.startsWith("data:"))continue;const data=line.slice(5).trim();if(data==="[DONE]")continue;try{answer+=JSON.parse(data).text||""}catch(e){}}}mode="model"}
+    else{const e=await response.json().catch(()=>({}));answer=localAssistantReply(messages);$("hint").textContent="Model unavailable ("+(e.error||"HTTP "+response.status)+"). Using local helper."}
+   }catch(e){if(e.name==="AbortError")throw e;answer=localAssistantReply(messages);$("hint").textContent="Model unavailable. Using local helper."}
+  }else{answer=localAssistantReply(messages);$("hint").textContent="Local helper · no model key or remote model required."}
+  if(!answer.trim())answer=localAssistantReply(messages);
+  if(isRemote&&apiPrefs.token){
+   const saved=await apiFetch("conversations/"+S.selected+"/messages",{method:"POST",body:JSON.stringify({content:answer,idempotency_key:"gen-"+Date.now()+"-"+Math.random().toString(36).slice(2,10)})});
+   SREMOTE.current.messages.push(saved.message);renderMessages();
+  }else if(!isRemote){
+   const local=TRIO_LOCAL.chats.find(c=>c.id===S.selected);
+   if(local){local.messages.push({id:"m"+Date.now(),author:"chatgpt",ts:new Date().toISOString(),content:answer});trioSave();renderMessages();renderNav();}
+   else $("draft").value=answer;
+  }else{$("draft").value=answer;$("hint").textContent="Local helper drafted a response. Shared storage needs your Trio identity token."}
+  if(mode==="model")$("hint").textContent="Model response committed to conversation.";
+  else if(!isRemote)$("hint").textContent="Local helper response saved on this device.";
+ }catch(e){$("hint").textContent=e.name==="AbortError"?"Generation stopped.":"Response failed · "+e.message}
+ finally{generationController=null;$("stopBtn").disabled=true;$("generateBtn").disabled=false}
+}
 $("generateBtn").onclick=generateResponse;$("stopBtn").onclick=()=>generationController?.abort();
 
 $("compareClose").onclick=()=>$("compareDialog").close();
