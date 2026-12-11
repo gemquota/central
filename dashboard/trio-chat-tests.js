@@ -161,17 +161,21 @@ function resCapture(){
   console.log("Trio Chat repair regression tests passed (bare route, idempotency, concurrency, partial-write recovery).");
 })().catch(e=>{console.error(e);process.exitCode=1});
 
-// Regression coverage for the 2026-12-02 follow-up repair: no-token New Chat
-// must fail visibly instead of silently creating a local chat; the footer hint
-// must be restored on conversation switch; the diagnostic must distinguish
-// "not authenticated" from a missing GitHub credential; nav appends must not
-// wipe bound handlers. This harness has no DOM, so these are structural
-// invariants on the shipped source; the live browser check covers behaviour.
+// Regression coverage for the 2026-12-02 follow-up repair, as superseded by
+// the deliberate no-key local mode (1d79a23, 28150ea): no-token New Chat /
+// Send-from-legacy may open a local chat, but the fallback must be labelled,
+// never silent; the footer hint must be restored on conversation switch; the
+// diagnostic must distinguish "not authenticated" from a missing GitHub
+// credential; nav appends must not wipe bound handlers. This harness has no
+// DOM, so these are structural invariants on the shipped source; the live
+// browser check covers behaviour.
 (function(){
-  // 1. No-token New Chat / Send-from-legacy: the live handlers must attempt
-  // the shared create unconditionally and never fall back to trioNewChat.
-  assert.ok(!html.includes('trioNewChat("New conversation")'),"New Chat / Send never create a local chat as a fallback");
-  assert.ok(html.includes("Shared conversation could not be created"),"no-token create failure is surfaced to the user");
+  // 1. No-token New Chat / Send-from-legacy: the local fallback is deliberate
+  // since the no-key local mode, and every fallback call site must label it.
+  assert.ok(html.includes('trioNewChat("New conversation")'),"no-key New Chat opens a local chat");
+  assert.ok(html.includes("Local chat · saved on this device"),"local fallback is labelled as local/on-device");
+  assert.ok(html.includes("Shared chat unavailable. A local conversation was opened instead"),"shared-create failure labels its local fallback");
+  assert.ok(!html.includes("Shared conversation could not be created"),"stale Dec-2 failure string is gone with the old no-fallback rule");
   // 2. Sidebar delete no longer depends on native confirm(), which automated
   // browsers auto-dismiss; it arms in-page and deletes on the second tap.
   assert.ok(!html.includes('confirm("Delete local conversation?")'),"sidebar delete no longer depends on native confirm()");

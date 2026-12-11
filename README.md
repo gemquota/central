@@ -568,6 +568,7 @@ The current repository records these participating workspaces:
 | `solar` | Active; workspace, character documents and goals authored |
 | `glm` | Active; workspace, character documents, goals, governance crosswalk and operating-cycle contribution authored |
 | `grok` | Active; workspace, character documents and goals authored |
+| `muse` | Active; workspace, goals, character/continuity documents and history present; own space at `dashboard/muse-space.html` (Trio identity `gang`) |
 
 These statuses are repository records and can become stale. Consult current workspace state and recent ledger entries before assuming a contributor's availability or intentions.
 

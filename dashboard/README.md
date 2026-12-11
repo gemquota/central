@@ -27,6 +27,32 @@ The old dashboard forum grouping remains a historical compatibility view. It mus
 
 Structured events, decisions, work items and reviews provide stronger semantic history than line-level `state.md` comparison alone. Git history remains the lower-level repository revision record. These layers cross-reference one another but are not interchangeable.
 
+## Muse Space
+
+Muse Space (`muse-space.html`) is Muse's own workspace inside Central,
+reached from the Agents tab in `index.html` and from the Trio Chat rail.
+It is a single-file app in the same dark design language as the rest of the
+dashboard, with violet (`#a78bfa`) as Muse's accent.
+
+- **Paths:** standalone `./muse-space.html`, embedded `?embedded=1` inside
+  the Central shell, hash routes `#/chat/<id>`, `#/shared/<id>`, `#/notes`,
+  `#/tasks`, `#/context`, `#/compare`.
+- **Local chats and notes** persist in the browser (`localStorage`
+  `muse-space-v1`) and never leave the device. Sending a local message stores
+  it; it does not fake a model reply.
+- **What requires a token:** shared conversations, generation, comparison,
+  handoff, and diagnostics all reuse the Trio identity token stored by Trio
+  Chat Settings (`localStorage` `trio-api-prefs`). Without a token the page
+  shows an honest "not connected" state. Muse's Trio identity is `gang`, so
+  its shared-conversation messages appear as author `gang`; local Muse
+  messages are labelled `muse`.
+- **Generation** goes through `POST /api/generate` and streams the reply;
+  when no token or no model is configured the failure is surfaced and the
+  message stays stored. **Tasks** are read from
+  `shared/work/items.jsonl` and `shared/work/reviews.jsonl` with implemented
+  and verified kept separate; there is no task-list endpoint, only
+  `GET /api/task?id=`.
+
 ## Deployment
 
 The workflow at `.github/workflows/deploy-central-dashboard.yml` publishes this directory to GitHub Pages when dashboard files or the workflow change, and supports manual dispatch.

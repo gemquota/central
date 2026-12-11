@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0a0e14"><title>Muse Space · Central</title>
+<script src="./central-context.js" defer></script>
+<style>
+:root{color-scheme:dark;--bg:#0a0e14;--panel:#111821;--panel2:#0d151e;--line:#293746;--text:#e8eef5;--muted:#91a2b4;--accent:#a78bfa;--accent-dim:#2a2340;--mint:#8bf0c6;--cyan:#7bdff2;--amber:#f4ce86;--red:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,sans-serif}button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;background:#151f2a;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:8px 11px;min-height:44px}a{color:var(--cyan);text-decoration:none}
+.central-global-nav{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:10px 14px;margin:0;border-bottom:1px solid var(--line);background:#0d151de8}.central-global-nav a{display:inline-flex;align-items:center;padding:7px 10px;border-radius:8px;border:1px solid transparent;color:var(--muted);font-size:11px;font-weight:700;text-decoration:none}.central-global-nav a.home{color:var(--accent);border-color:#3d3358}.central-global-nav a.active{color:var(--text);border-color:var(--line);background:#17232e}
+body.embedded .central-global-nav{display:none}
+.app{height:100dvh;display:grid;grid-template-columns:280px minmax(0,1fr)}
+.nav{background:#0d141c;border-right:1px solid var(--line);padding:14px;display:flex;flex-direction:column;min-height:0;gap:10px;overflow-y:auto}
+.brand{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:700}
+.brand small{display:block;color:var(--muted);letter-spacing:.02em;text-transform:none;font-weight:400;margin-top:3px}
+.new{background:#241d3d;border:1px solid #4c3f78;color:var(--accent);border-radius:10px;padding:11px;text-align:left;font-weight:700;width:100%}
+.search{background:#080e14;border:1px solid var(--line);color:var(--text);padding:9px;border-radius:8px;width:100%;min-height:44px}
+.section{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.12em;margin-top:6px;display:flex;justify-content:space-between;align-items:center;gap:6px}
+.section button{min-height:30px;padding:2px 8px;font-size:11px}
+.chatlist{display:grid;gap:4px}
+.chatitem{border:1px solid transparent;background:transparent;text-align:left;border-radius:8px;padding:9px;width:100%;min-height:44px}
+.chatitem:hover,.chatitem.active{background:#1a2233;border-color:#314453}
+.chatitem b{display:block;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatitem small{color:var(--muted);font-size:10px}
+.navlink{display:block;width:100%;text-align:left;border:1px solid transparent;background:transparent;border-radius:8px;padding:10px 11px;min-height:44px;color:#c5d2de}
+.navlink:hover,.navlink.active{background:#1a2233;border-color:#314453;color:var(--text)}
+.navfoot{margin-top:auto;border-top:1px solid var(--line);padding-top:10px;color:var(--muted);font-size:11px;display:grid;gap:6px}
+.main{min-width:0;display:flex;flex-direction:column;height:100dvh}
+.topbar{min-height:56px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:10px;padding:8px 14px}
+body.embedded .topbar{display:none}
+.topbar .title{font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.status{font-size:11px;color:var(--amber);white-space:nowrap}
+.status.ok{color:var(--mint)}.status.bad{color:var(--red)}
+.navtoggle{display:none;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:7px 10px;min-width:44px;min-height:44px}
+.backdrop{display:none}
+.contextbar{display:none;padding:8px 14px;border-bottom:1px solid var(--line);background:var(--panel);font-size:12px;gap:8px;align-items:center}
+.contextbar.show{display:flex}
+.contextbar strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.view{flex:1;overflow:auto;padding:18px max(14px,calc((100% - 880px)/2));display:flex;flex-direction:column;gap:12px}
+.view.wide{padding:18px 16px}
+.bubble{max-width:850px;border:1px solid var(--line);border-radius:13px;padding:12px 15px;background:var(--panel);align-self:flex-start;width:fit-content;min-width:min(250px,100%)}
+.bubble.mine{align-self:flex-end;background:#1d1830;border-color:#4c3f78}
+.bubble.generated{border-color:#4c3f78}
+.bubble.pending{opacity:.75;border-style:dashed}
+.meta{display:flex;gap:10px;justify-content:space-between;color:var(--muted);font-size:10px;margin-bottom:7px;flex-wrap:wrap}
+.body{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.65}
+.body p{margin:0 0 9px}.body p:last-child{margin-bottom:0}
+.body code.inline{background:#263542;padding:1px 4px;border-radius:4px;font:.92em ui-monospace,monospace}
+.codeblock{position:relative;margin:10px 0;border:1px solid #354959;border-radius:9px;background:#080d13;overflow:hidden}
+.codehead{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 11px;color:var(--muted);font-size:10px;border-bottom:1px solid #263642}
+.codehead button{background:#17232e;border:1px solid #354959;color:#dce8f1;border-radius:6px;padding:3px 8px;font-size:10px;min-height:30px}
+.codeblock pre{margin:0;padding:13px;overflow:auto;white-space:pre;max-height:480px;font:12px/1.6 ui-monospace,monospace;color:#d9e8f2}
+.msgtools{display:flex;flex-wrap:wrap;gap:5px;margin-top:10px;padding-top:8px;border-top:1px solid #263642}
+.msgtools button{flex:0 0 auto;min-height:40px;padding:5px 10px;font-size:11px;border:1px solid #344958;background:#101b25;color:#c5d2de}
+.msgtools button:hover{border-color:var(--accent);color:var(--accent)}
+.msgtools button:disabled{opacity:.4;cursor:not-allowed}
+.msgtools button.armed{border-color:var(--red);color:var(--red)}
+.msg-check{accent-color:var(--accent);width:18px;height:18px}
+.composer{border-top:1px solid var(--line);padding:10px max(14px,calc((100% - 880px)/2)) calc(10px + env(safe-area-inset-bottom))}
+.composerbox{border:1px solid #354959;border-radius:13px;background:var(--panel);padding:8px;display:flex;gap:8px;align-items:flex-end}
+.composer textarea{resize:vertical;min-height:44px;max-height:180px;flex:1;background:transparent;border:0;outline:0;color:var(--text);padding:8px;min-width:0}
+.iconbtn{flex:none;min-width:44px;min-height:44px;padding:8px 10px;border:1px solid #344958;background:#101b25;border-radius:9px;font-size:14px}
+.send{background:#241d3d;color:var(--accent);border:1px solid #4c3f78;border-radius:9px;padding:9px 16px;font-weight:700;min-height:44px}
+.send:disabled{opacity:.35;cursor:not-allowed}
+.hint{font-size:11px;color:var(--muted);margin:7px 4px 0}
+.hint.bad{color:var(--red)}.hint.ok{color:var(--mint)}
+.attachlist{font-size:11px;color:var(--muted);margin:6px 4px 0;display:grid;gap:3px}
+.menu{position:absolute;z-index:30;display:none;flex-direction:column;gap:4px;min-width:200px;padding:7px;border:1px solid #3a505f;border-radius:12px;background:#101a24;box-shadow:0 16px 42px #000b}
+.menu.open{display:flex}
+.menu button{text-align:left;min-height:44px}
+.menuwrap{position:relative;flex:none}
+.bulkbar{display:none;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 14px;background:#241d3d;border-bottom:1px solid #4c3f78}
+.bulkbar.show{display:flex}
+.bulkbar .count{color:var(--accent);font-size:11px;margin-right:auto}
+.bulkbar button{min-height:44px}
+.genbar{display:none;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid #4c3f78;border-radius:10px;background:#171226}
+.genbar.show{display:flex}
+.genbar select{flex:1;min-width:180px;min-height:44px;background:#0e151e;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px 11px}
+.card{border:1px solid var(--line);border-radius:12px;padding:14px;background:var(--panel);min-width:0}
+.card h2{font-size:13px;margin:0 0 10px}.card h3{font-size:12px;margin:14px 0 6px}
+.card p{font-size:12px;color:#c6d0db;margin:6px 0}
+.muted{color:var(--muted);font-size:11px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row .grow{flex:1;min-width:140px}
+.kv{display:grid;gap:6px;font-size:12px}
+.kv div{display:flex;justify-content:space-between;gap:10px;border-top:1px solid #23303c;padding-top:6px}
+.kv div:first-child{border-top:0;padding-top:0}
+.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 8px;color:var(--muted);font-size:10px;white-space:nowrap}
+.pill.ok{color:var(--mint);border-color:#376c5c}.pill.bad{color:var(--red);border-color:#6b3232}.pill.warn{color:var(--amber);border-color:#66553a}.pill.acc{color:var(--accent);border-color:#4c3f78}
+.list{display:grid;gap:8px}
+.item{border:1px solid var(--line);border-radius:10px;padding:11px 12px;background:#0e151d}
+.item b{font-size:12px;display:block}
+.item p{font-size:11px;color:var(--muted);margin:4px 0 0;overflow-wrap:anywhere}
+.item .row{margin-top:8px}
+input[type=text],textarea.edit,select.input{background:#0e151e;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px 11px;min-height:44px;width:100%}
+textarea.edit{min-height:200px;resize:vertical;line-height:1.6}
+pre.dump{background:#080d12;border:1px solid var(--line);border-radius:9px;padding:12px;overflow:auto;font:11px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:420px}
+.comparegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.notice{border-left:2px solid var(--amber);padding:8px 11px;background:#2b2418;color:#d7c7a5;font-size:11px;border-radius:0 7px 7px 0}
+.notice.red{border-left-color:var(--red);background:#2b181b;color:#dcb6b8}
+.empty{padding:28px;text-align:center;color:var(--muted);border:1px dashed #2b3c4a;border-radius:10px}
+.welcome{margin:auto;text-align:center;max-width:560px;color:var(--muted)}
+.welcome h1{color:var(--text);font-size:26px;letter-spacing:-.04em}
+@media(max-width:720px){
+.app{grid-template-columns:1fr}
+.nav{position:fixed;z-index:20;inset:0 auto 0 0;width:min(86vw,320px);transform:translateX(-105%);transition:transform .18s;box-shadow:20px 0 60px #0008}
+.nav.open{transform:translateX(0)}
+.backdrop.show{display:block;position:fixed;z-index:15;inset:0;background:#0008}
+.navtoggle{display:block}
+.view{padding:14px 12px}
+.composer{padding:8px 10px calc(10px + env(safe-area-inset-bottom))}
+.bubble{width:100%;min-width:0}
+.comparegrid{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<nav class="central-global-nav" aria-label="Central dashboard"><a class="home" href="./index.html">⌘ Central Home</a><a href="./trio-chat.html">Trio Chat</a><a class="active" href="./muse-space.html">🎱 Muse Space</a><a href="./architecture-observatory.html">Architecture</a><a href="./repository-explorer.html">Repository Explorer</a><a href="./changes.html">Change Analysis</a></nav>
+<div class="app">
+<aside class="nav" id="nav" aria-label="Muse Space navigation">
+<div class="brand">🎱 Muse Space<small>Muse · Trio identity <b>gang</b> · local label <b>muse</b></small></div>
+<button class="new" id="newChatBtn" aria-label="New Muse chat">＋ New chat</button>
+<input class="search" id="navSearch" placeholder="Search chats and notes…" aria-label="Search chats and notes">
+<div class="section">Muse chats</div>
+<div class="chatlist" id="localList"></div>
+<div class="section">Shared conversations <button id="refreshSharedBtn" aria-label="Refresh shared conversations">↻</button></div>
+<div class="chatlist" id="sharedList"></div>
+<div class="muted" id="sharedStatus">Shared conversations not loaded yet.</div>
+<div class="section">Workspace</div>
+<button class="navlink" id="navNotes" data-route="#/notes">🗒 Notes</button>
+<button class="navlink" id="navTasks" data-route="#/tasks">✓ Tasks — implemented vs verified</button>
+<button class="navlink" id="navCompare" data-route="#/compare">⇄ Compare Muse replies</button>
+<button class="navlink" id="navContext" data-route="#/context">🔍 Context inspector</button>
+<div class="navfoot">
+<div id="tokenStatus">Identity token: not configured</div>
+<div id="identityLine">Trio identity: unknown — check diagnostics in Context.</div>
+<div><a href="./trio-chat.html" target="_top">Trio Chat Settings</a> · <a href="./index.html" target="_top">Central dashboard</a></div>
+<div>Local chats and notes stay on this device. Shared conversations live in gemquota/central.</div>
+</div>
+</aside>
+<div class="backdrop" id="backdrop"></div>
+<main class="main">
+<header class="topbar"><button class="navtoggle" id="navToggle" aria-label="Open navigation">☰</button><div class="title" id="pageTitle">Muse Space</div><span class="status" id="connStatus">Starting…</span></header>
+<div class="contextbar" id="contextBar" role="status"><span>Context</span><strong id="contextTitle"></strong><a id="contextSource" target="_blank" rel="noopener">Source ↗</a><button id="contextClear" aria-label="Clear context">×</button></div>
+<div class="bulkbar" id="bulkBar"><span class="count" id="bulkCount">0 selected</span><button id="bulkCopy">⧉ Copy</button><button id="bulkExport">⇩ Export</button><button id="bulkShare">↗ Share</button><button id="bulkHandoff">⇪ Handoff to Trio</button><button id="bulkDone">✓ Done</button></div>
+<section class="view" id="view" aria-live="polite"><div class="empty">Loading Muse Space…</div></section>
+<footer class="composer" id="composer">
+<div class="genbar" id="commitBar"><span class="muted">Commit the last generated reply to a shared conversation:</span><select id="commitSelect" aria-label="Shared conversation for commit"></select><button id="commitBtn">Commit reply</button><span class="muted" id="commitStatus"></span></div>
+<div id="toolsPanel" class="card" style="display:none;margin-bottom:8px"><div class="row"><b id="toolsTitle">Tools</b><span style="flex:1"></span><button id="toolsClose" aria-label="Close tools">×</button></div><div id="toolsBody" style="margin-top:10px"></div></div>
+<div class="composerbox">
+<div class="menuwrap"><button class="iconbtn" id="toolsBtn" aria-label="Tools menu" title="Tools">⚒</button><div class="menu" id="toolsMenu"><button id="toolResearch">🔍 Research — GitHub code search</button><button id="toolAnalysis">📊 Analysis — open Tasks</button><button id="toolCoding">⌘ Coding — open repository</button><button id="toolDocs">📄 Document work — list Central docs</button></div></div>
+<div class="menuwrap"><button class="iconbtn" id="attachBtn" aria-label="Attach file" title="Attach">📎</button><input id="fileInput" type="file" hidden multiple></div>
+<div class="menuwrap"><button class="iconbtn" id="mentionBtn" aria-label="Mention" title="Mention">@</button><div class="menu" id="mentionMenu"><button data-mention="@dayne">@dayne</button><button data-mention="@gang">@gang</button><button data-mention="@chatgpt">@chatgpt</button></div></div>
+<textarea id="draft" placeholder="Message Muse…" rows="2" aria-label="Message"></textarea>
+<button class="iconbtn" id="stopBtn" aria-label="Stop generation" title="Stop" disabled style="display:none">⏹</button>
+<button class="send" id="sendBtn" aria-label="Send" title="Send" disabled>➤</button>
+</div>
+<div class="attachlist" id="attachList"></div>
+<div class="hint" id="hint">Local chat · saved on this device. Sending stores your message; it does not generate a reply. Use Generate for a model reply.</div>
+<div class="hint" id="genStatus" role="status"></div>
+<div class="row" style="margin-top:8px"><button id="generateBtn">✦ Generate reply</button><button id="selectBtn" aria-label="Select messages">☑ Select</button></div>
+</footer>
+</main>
+</div>
+<script>
+'use strict';
+if(new URLSearchParams(location.search).has('embedded'))document.body.classList.add('embedded');
+var OWNER='gemquota',REPO='central',BRANCH='main';
+var RAW='https://raw.githubusercontent.com/'+OWNER+'/'+REPO+'/'+BRANCH+'/';
+var GH_API='https://api.github.com/repos/'+OWNER+'/'+REPO+'/';
+var LS_KEY='muse-space-v1';
+var PREFS_KEY='trio-api-prefs';
+var store={chats:[],notes:[]};
+try{var saved=JSON.parse(localStorage.getItem(LS_KEY)||'{}');if(Array.isArray(saved.chats))store.chats=saved.chats;if(Array.isArray(saved.notes))store.notes=saved.notes;}catch(e){}
+function save(){try{localStorage.setItem(LS_KEY,JSON.stringify(store))}catch(e){}}
+var apiPrefs={endpoint:location.hostname.endsWith('.github.io')?'https://central-trio-chat.vercel.app/api/trio':'/api/trio',token:'',compareModels:''};
+try{apiPrefs=Object.assign(apiPrefs,JSON.parse(localStorage.getItem(PREFS_KEY)||'{}'))}catch(e){}
+if(location.hostname.endsWith('.github.io')&&(!apiPrefs.endpoint||apiPrefs.endpoint==='/api/trio'))apiPrefs.endpoint='https://central-trio-chat.vercel.app/api/trio';
+function apiRootUrl(path){try{return new URL(path,new URL(apiPrefs.endpoint,location.href).origin).toString()}catch(e){return path}}
+function apiStatusUrl(){return apiRootUrl('/api/trio-status')}
+var S={view:'chat',id:null,sharedList:[],sharedCurrent:null,identity:null,diag:null,diagError:null,selectMode:false,selected:new Set(),genAbort:null,genBusy:false,lastGenerated:null,query:'',toolsMode:null,editId:null};
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(p){return (p||'id')+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8)}
+function dt(s){if(!s)return '';var d=new Date(s);return isNaN(+d)?String(s):d.toLocaleString()}
+function setConn(text,cls){var el=$('connStatus');el.textContent=text;el.className='status'+(cls?' '+cls:'')}
+function setHint(text,cls){var el=$('hint');el.textContent=text;el.className='hint'+(cls?' '+cls:'')}
+function setGen(text,cls){var el=$('genStatus');el.textContent=text||'';el.className='hint'+(cls?' '+cls:'')}
+function downloadText(name,text,mime){var blob=new Blob([text],{type:(mime||'text/markdown')+';charset=utf-8'});var url=URL.createObjectURL(blob);var a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(url)},1000)}
+async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch(e){var t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy')}catch(e2){}t.remove();return ok}}
+async function shareText(title,text){if(navigator.share){try{await navigator.share({title:title,text:text});return true}catch(e){if(e&&e.name==='AbortError')return true}}var ok=await copyText(text);if(ok)setHint('Share unavailable on this device · copied instead.');return ok}
+function formatBody(source){
+ var fence='\x60\x60\x60';
+ var chunks=String(source==null?'':source).split(new RegExp('('+fence+'[^\\n]*\\n[\\s\\S]*?\\n'+fence+')','g'));
+ return chunks.map(function(part){
+  var m=part.match(new RegExp('^'+fence+'([^\\n]*)\\n([\\s\\S]*?)\\n'+fence+'$'));
+  if(m)return '<div class="codeblock"><div class="codehead"><span>'+esc(m[1].trim()||'code')+'</span><button class="copy-code" type="button" aria-label="Copy code">⧉ Copy</button></div><pre><code>'+esc(m[2])+'</code></pre></div>';
+  return part.split(/\n{2,}/).map(function(p){return '<p>'+esc(p).replace(/\x60([^\x60]+)\x60/g,'<code class="inline">$1</code>').replace(/\n/g,'<br>')+'</p>'}).join('');
+ }).join('');
+}
+async function apiFetch(path,opts){
+ opts=opts||{};
+ if(!apiPrefs.token)throw Object.assign(new Error('Identity token not configured. Paste one in Trio Chat Settings.'),{status:0});
+ var r=await fetch(apiPrefs.endpoint+'/'+path.replace(/^\//,''),Object.assign({},opts,{headers:Object.assign({Authorization:'Bearer '+apiPrefs.token,'Content-Type':'application/json'},opts.headers||{})}));
+ var data=await r.json().catch(function(){return {}});
+ if(!r.ok)throw Object.assign(new Error(data.error||('HTTP '+r.status)),{status:r.status});
+ return data;
+}
+async function loadIdentity(){
+ if(!apiPrefs.token){S.identity=null;S.diag=null;S.diagError='No identity token configured';$('tokenStatus').textContent='Identity token: not configured — paste one in Trio Chat Settings.';$('identityLine').textContent='Trio identity: unknown — no token configured.';return}
+ $('tokenStatus').textContent='Identity token: configured on this device (value never shown).';
+ try{
+  var r=await fetch(apiStatusUrl(),{headers:{Authorization:'Bearer '+apiPrefs.token}});
+  var d=await r.json().catch(function(){return {}});
+  if(r.status===401){S.identity=null;S.diag=null;S.diagError='Not authenticated (HTTP 401) — '+(d.error||'valid identity token required');$('identityLine').textContent='Trio identity: not authenticated.';return}
+  S.diag=d;S.diagError=null;
+  if(d.identity&&['dayne','gang','chatgpt'].indexOf(d.identity)>=0){S.identity=d.identity;$('identityLine').textContent='Trio identity: '+d.identity+' (this device). Shared messages from Muse appear as author "gang".';}
+  else{S.identity=null;$('identityLine').textContent='Trio identity: unrecognised response from diagnostics.';}
+ }catch(e){S.identity=null;S.diag=null;S.diagError='Diagnostics unreachable · '+e.message;$('identityLine').textContent='Trio identity: unknown — diagnostics unreachable.';}
+}
+async function loadSharedList(){
+ if(!apiPrefs.token){S.sharedList=[];$('sharedStatus').textContent='Not connected — no identity token configured. Shared conversations are unavailable until a token is pasted in Trio Chat Settings.';renderNav();return}
+ $('sharedStatus').textContent='Loading shared conversations…';
+ try{var r=await apiFetch('conversations');S.sharedList=r.conversations||[];$('sharedStatus').textContent=S.sharedList.length+' shared conversation(s) · revision '+(r.revision==null?'unknown':r.revision);}
+ catch(e){S.sharedList=[];$('sharedStatus').textContent='Shared list failed · '+e.message;}
+ renderNav();
+}
+function localChat(id){return store.chats.find(function(c){return c.id===id})}
+function visibleChats(){var q=S.query.toLowerCase();return store.chats.filter(function(c){return !c.archived&&(!q||c.title.toLowerCase().includes(q)||c.messages.some(function(m){return m.content.toLowerCase().includes(q)}))})}
+function renderNav(){
+ var q=S.query.toLowerCase();
+ var list=visibleChats();
+ var pinned=list.filter(function(c){return c.pinned}),rest=list.filter(function(c){return !c.pinned});
+ function btn(c){return '<button class="chatitem'+(S.view==='chat'&&S.id===c.id?' active':'')+'" data-chat="'+esc(c.id)+'"><b>'+(c.pinned?'📌 ':'')+esc(c.title)+'</b><small>'+c.messages.length+' message(s) · '+esc(dt(c.created))+'</small></button>'}
+ $('localList').innerHTML=(pinned.map(btn).join('')+rest.map(btn).join(''))||'<div class="muted">No local chats yet. Start one with ＋ New chat.</div>';
+ var shared=S.sharedList.filter(function(c){return c.status!=='archived'&&(!q||c.title.toLowerCase().includes(q))});
+ $('sharedList').innerHTML=shared.map(function(c){return '<button class="chatitem'+(S.view==='shared'&&S.id===c.id?' active':'')+'" data-shared="'+esc(c.id)+'"><b>☁ '+esc(c.title)+'</b><small>'+esc(c.updated_at||'')+'</small></button>'}).join('')||'<div class="muted">No shared conversations listed.</div>';
+ var arch=store.chats.filter(function(c){return c.archived});
+ if(arch.length)$('localList').insertAdjacentHTML('beforeend','<div class="section">Archived</div>'+arch.map(function(c){return '<button class="chatitem" data-chat="'+esc(c.id)+'"><b>'+esc(c.title)+'</b><small>archived · '+c.messages.length+' message(s)</small></button>'}).join(''));
+ document.querySelectorAll('#localList [data-chat]').forEach(function(b){b.onclick=function(){location.hash='#/chat/'+b.dataset.chat}});
+ document.querySelectorAll('#sharedList [data-shared]').forEach(function(b){b.onclick=function(){location.hash='#/shared/'+b.dataset.shared}});
+ document.querySelectorAll('.navlink[data-route]').forEach(function(b){b.classList.toggle('active',location.hash===b.dataset.route||(b.dataset.route==='#/notes'&&S.view==='note'))});
+}
+function parseHash(){
+ var h=(location.hash||'').replace(/^#/,'');
+ var m=h.match(/^\/chat\/(.+)$/);if(m)return {view:'chat',id:decodeURIComponent(m[1])};
+ m=h.match(/^\/shared\/(.+)$/);if(m)return {view:'shared',id:decodeURIComponent(m[1])};
+ m=h.match(/^\/note\/(.+)$/);if(m)return {view:'note',id:decodeURIComponent(m[1])};
+ if(h==='/notes')return {view:'notes',id:null};
+ if(h==='/tasks')return {view:'tasks',id:null};
+ if(h==='/context')return {view:'context',id:null};
+ if(h==='/compare')return {view:'compare',id:null};
+ if(h==='/shared')return {view:'shared-list',id:null};
+ return {view:'chat',id:null};
+}
+function route(){
+ var r=parseHash();S.view=r.view;S.id=r.id;S.selectMode=false;S.selected.clear();S.editId=null;
+ $('bulkBar').classList.remove('show');
+ var inChat=S.view==='chat'||S.view==='shared';
+ $('composer').style.display=inChat?'':'none';
+ $('selectBtn').textContent='☑ Select';
+ closeNav();
+ var titles={chat:'Muse chat',shared:'Shared conversation','shared-list':'Shared conversations',notes:'Notes',note:'Note',tasks:'Tasks',context:'Context inspector',compare:'Compare replies'};
+ $('pageTitle').textContent='🎱 Muse Space — '+ (titles[S.view]||'Muse Space');
+ if(S.view==='chat')renderChat();
+ else if(S.view==='shared')renderShared();
+ else if(S.view==='shared-list')renderSharedList();
+ else if(S.view==='notes'||S.view==='note')renderNotes();
+ else if(S.view==='tasks')renderTasks();
+ else if(S.view==='context')renderContext();
+ else if(S.view==='compare')renderCompare();
+ renderNav();
+ var v=$('view');v.scrollTop=0;
+}
+function openNav(){$('nav').classList.add('open');$('backdrop').classList.add('show')}
+function closeNav(){$('nav').classList.remove('open');$('backdrop').classList.remove('show')}
+$('navToggle').onclick=openNav;$('backdrop').onclick=closeNav;
+$('navSearch').addEventListener('input',function(e){S.query=e.target.value;renderNav();});
+$('newChatBtn').onclick=function(){var c={id:uid('chat'),title:'New chat',pinned:false,archived:false,created:new Date().toISOString(),messages:[]};store.chats.unshift(c);save();location.hash='#/chat/'+c.id;};
+$('refreshSharedBtn').onclick=function(){loadSharedList();};
+
+function msgActionsLocal(m){
+ return '<div class="msgtools">'
+ +'<button data-act="copy" data-id="'+esc(m.id)+'">⧉ Copy</button>'
+ +'<button data-act="reply" data-id="'+esc(m.id)+'">↩ Reply</button>'
+ +'<button data-act="branch" data-id="'+esc(m.id)+'">⎇ Branch</button>'
+ +'<button data-act="edit" data-id="'+esc(m.id)+'">✏ Edit</button>'
+ +'<button data-act="export" data-id="'+esc(m.id)+'">⇩ Export</button>'
+ +'<button data-act="delete" data-id="'+esc(m.id)+'">🗑 Delete</button></div>';
+}
+function msgActionsShared(m){
+ var own=S.identity&&m.author===S.identity;
+ var dis=own?'':' disabled title="Only the author can edit or delete this message"';
+ return '<div class="msgtools">'
+ +'<button data-act="copy" data-id="'+esc(m.id)+'">⧉ Copy</button>'
+ +'<button data-act="reply" data-id="'+esc(m.id)+'">↩ Reply</button>'
+ +'<button data-act="branch" data-id="'+esc(m.id)+'">⎇ Branch</button>'
+ +'<button data-act="bookmark" data-id="'+esc(m.id)+'">☆ Bookmark</button>'
+ +'<button data-act="compare" data-id="'+esc(m.id)+'">⇄ Compare</button>'
+ +'<button data-act="edit" data-id="'+esc(m.id)+'"'+dis+'>✏ Edit</button>'
+ +'<button data-act="delete" data-id="'+esc(m.id)+'"'+dis+'>🗑 Delete</button></div>';
+}
+function messageHtml(m,actions){
+ var check=S.selectMode?'<input class="msg-check" type="checkbox" data-id="'+esc(m.id)+'" aria-label="Select message"'+(S.selected.has(m.id)?' checked':'')+'>':'';
+ var gen=m.generated?'<span class="pill acc">generated via /api/generate</span>':'';
+ var pend=m.pending?'<span class="pill warn">unsent draft — generation failed</span>':'';
+ return '<article class="bubble'+(m.author==='dayne'?' mine':'')+(m.generated?' generated':'')+(m.pending?' pending':'')+'" data-message="'+esc(m.id)+'"><div class="meta"><span style="display:flex;gap:8px;align-items:center">'+check+'<b>'+esc(m.author)+'</b>'+gen+pend+'</span><span>'+esc(dt(m.ts||m.created_at))+'</span></div><div class="body">'+formatBody(m.content)+'</div>'+actions+'</article>';
+}
+function renderChat(){
+ var c=S.id?localChat(S.id):null;
+ if(!c){
+  var first=visibleChats()[0];
+  $('view').innerHTML='<div class="welcome"><h1>🎱 Muse Space</h1><p>Your home for independent AI work, research, reasoning, memory, and collaboration with Dayne and ChatGPT.</p><p>Local chats are stored on this device. Shared conversations live in gemquota/central and need an identity token.</p><p><button id="welcomeNew">＋ Start a local chat</button></p></div>';
+  var b=$('welcomeNew');if(b)b.onclick=function(){var nc={id:uid('chat'),title:'New chat',pinned:false,archived:false,created:new Date().toISOString(),messages:[]};store.chats.unshift(nc);save();location.hash='#/chat/'+nc.id;};
+  setHint('No local chat selected. Start one with ＋ New chat.');
+  return;
+ }
+ var head='<div class="card"><div class="row"><b>'+esc(c.title)+'</b><span class="pill">local · this device only</span><span style="flex:1"></span>'
+ +'<button id="chatRename">✏ Rename</button><button id="chatPin">'+(c.pinned?'📌 Unpin':'📌 Pin')+'</button><button id="chatArchive">'+(c.archived?'↶ Restore':'▣ Archive')+'</button><button id="chatDelete">🗑 Delete chat</button><button id="chatExport">⇩ Export chat</button></div>'
+ +'<p class="muted">Author labels: your messages are <b>dayne</b>; Muse replies are <b>muse</b>. In shared Trio conversations the same agent appears as <b>gang</b> — see Context for the mapping. Sending stores a message; it never fakes a reply.</p></div>';
+ $('view').innerHTML=head+(c.messages.length?c.messages.map(function(m){return messageHtml(m,msgActionsLocal(m))}).join(''):'<div class="empty">No messages yet. Write below and send — the message is stored locally. Then use ✦ Generate reply for a model reply, if a token and model are configured.</div>');
+ var v=$('view');v.scrollTop=v.scrollHeight;
+ $('chatRename').onclick=function(){var t=prompt('Rename chat',c.title);if(t){c.title=t;save();route();}};
+ $('chatPin').onclick=function(){c.pinned=!c.pinned;save();route();};
+ $('chatArchive').onclick=function(){c.archived=!c.archived;save();if(c.archived)location.hash='';else route();};
+ $('chatDelete').onclick=function(){if(this.dataset.armed){store.chats=store.chats.filter(function(x){return x.id!==c.id});save();location.hash='';}else{this.dataset.armed='1';this.textContent='Tap again to delete';var self=this;setTimeout(function(){if(self.isConnected){delete self.dataset.armed;self.textContent='🗑 Delete chat';}},4000);}};
+ $('chatExport').onclick=function(){downloadText('muse-chat-'+c.id+'.md','# '+c.title+'\n\n'+c.messages.map(function(m){return '['+m.author+' · '+(m.ts||'')+']\n'+m.content}).join('\n\n---\n\n'))};
+ setHint('Local chat · saved on this device. Sending stores your message; it does not generate a reply. Use Generate for a model reply.');
+ refreshCommitBar();
+}
+function refreshCommitBar(){
+ var bar=$('commitBar');
+ if(S.view!=='chat'||!S.lastGenerated){bar.classList.remove('show');return}
+ bar.classList.add('show');
+ $('commitSelect').innerHTML=S.sharedList.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>'}).join('')||'<option value="">No shared conversations available</option>';
+}
+$('commitBtn').onclick=async function(){
+ var convId=$('commitSelect').value;
+ if(!convId){$('commitStatus').textContent='No shared conversation selected.';return}
+ if(!S.lastGenerated){$('commitStatus').textContent='No generated reply to commit.';return}
+ $('commitStatus').textContent='Committing…';
+ try{
+  var r=await apiFetch('conversations/'+convId+'/messages',{method:'POST',body:JSON.stringify({content:S.lastGenerated.content,idempotency_key:'muse-gen-'+Date.now()})});
+  $('commitStatus').textContent='Committed · revision '+(r.revision==null?'unknown':r.revision)+(r.commit?' · '+String(r.commit).slice(0,12):'');
+  if(window.CentralContext)CentralContext.publish({kind:'message',id:convId,title:'Muse reply committed to shared conversation',workspace:'muse-space',agent:'gang',repository:'gemquota/central',excerpt:S.lastGenerated.content.slice(0,300)});
+  S.lastGenerated=null;setTimeout(refreshCommitBar,1500);
+ }catch(e){$('commitStatus').textContent='Commit failed · '+e.message;}
+};
+function renderSharedList(){
+ $('view').innerHTML='<div class="card"><h2>Shared conversations</h2><p>Stored in gemquota/central via /api/trio. '+(apiPrefs.token?'Identity token is configured on this device.':'No identity token is configured — nothing is listed here until one is pasted in Trio Chat Settings.')+'</p><div class="row"><button id="sharedReload">↻ Refresh list</button></div></div>'
+ +(S.sharedList.length?'<div class="list">'+S.sharedList.map(function(c){return '<div class="item"><b>☁ '+esc(c.title)+'</b><p>'+esc(c.id)+' · status '+esc(c.status||'active')+' · updated '+esc(c.updated_at||'')+' · revision '+(c.revision==null?'unknown':c.revision)+'</p><div class="row"><button data-open-shared="'+esc(c.id)+'">Open</button></div></div>'}).join('')+'</div>':'<div class="empty">No shared conversations available.</div>');
+ var b=$('sharedReload');if(b)b.onclick=function(){loadSharedList().then(renderSharedList);};
+ document.querySelectorAll('[data-open-shared]').forEach(function(x){x.onclick=function(){location.hash='#/shared/'+x.dataset.openShared;}});
+}
+async function renderShared(){
+ if(!apiPrefs.token){$('view').innerHTML='<div class="empty"><b>Not connected.</b><br>No identity token is configured, so no shared conversation can be shown. Paste a token in <a href="./trio-chat.html" target="_top">Trio Chat Settings</a>. Nothing here is faked.</div>';return}
+ if(S.sharedCurrent&&S.sharedCurrent.conversation.id===S.id){drawShared();return}
+ $('view').innerHTML='<div class="empty">Loading shared conversation…</div>';
+ try{
+  var d=await apiFetch('conversations/'+S.id);
+  S.sharedCurrent=d;drawShared();
+ }catch(e){$('view').innerHTML='<div class="empty"><b>Shared conversation could not be loaded.</b><br>'+esc(e.message)+'<br><br><button id="sharedRetry">Retry</button></div>';var b=$('sharedRetry');if(b)b.onclick=function(){S.sharedCurrent=null;renderShared();};}
+}
+function drawShared(){
+ var d=S.sharedCurrent,c=d.conversation;
+ var head='<div class="card"><div class="row"><b>'+esc(c.title)+'</b><span class="pill">shared · gemquota/central</span><span class="pill">revision '+(c.revision==null?'unknown':c.revision)+'</span><span style="flex:1"></span><button id="sharedRefresh">↻ Refresh</button></div>'
+ +'<p class="muted">Participants: '+esc((c.participants||[]).join(', '))+' · created by '+esc(c.created_by||'unknown')+'. Messages from Muse appear here as author <b>gang</b> (the Trio identity token name). Only the author of a message can edit or delete it.</p></div>';
+ $('view').innerHTML=head+(d.messages.length?d.messages.map(function(m){return messageHtml(m,msgActionsShared(m))}).join(''):'<div class="empty">Shared conversation. Send a message to begin.</div>');
+ var v=$('view');v.scrollTop=v.scrollHeight;
+ $('sharedRefresh').onclick=function(){S.sharedCurrent=null;renderShared();};
+ setHint('Shared conversation · writes go to gemquota/central.');
+}
+async function sendCurrent(){
+ var text=$('draft').value.trim();
+ if(!text)return;
+ if(S.view==='chat'){
+  var c=localChat(S.id);
+  if(!c){setHint('Open or start a local chat first.','bad');return}
+  c.messages.push({id:uid('m'),author:'dayne',ts:new Date().toISOString(),content:text});
+  save();$('draft').value='';$('sendBtn').disabled=true;renderChat();renderNav();setConn('Local message saved','ok');
+  return;
+ }
+ if(S.view==='shared'){
+  try{
+   var r=await apiFetch('conversations/'+S.id+'/messages',{method:'POST',body:JSON.stringify({content:text,idempotency_key:'web-'+Date.now()+'-'+Math.random().toString(36).slice(2,10)})});
+   S.sharedCurrent.messages.push(r.message);
+   $('draft').value='';$('sendBtn').disabled=true;drawShared();setConn('Shared write committed','ok');
+  }catch(e){setConn('Shared send failed','bad');setHint('Shared send failed · '+e.message+'. Your draft is still in the composer; no local copy was silently substituted.','bad');}
+  return;
+ }
+}
+$('sendBtn').onclick=sendCurrent;
+$('draft').addEventListener('input',function(){$('sendBtn').disabled=!$('draft').value.trim();});
+$('draft').addEventListener('keydown',function(e){if((e.ctrlKey||e.metaKey)&&e.key==='Enter')sendCurrent();});
+async function streamModel(model,messages){
+ var body={messages:messages};
+ if(model)body.model=model;
+ var resp=await fetch(apiRootUrl('/api/generate'),{method:'POST',headers:{Authorization:'Bearer '+apiPrefs.token,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!resp.ok){var err=await resp.json().catch(function(){return {}});throw Object.assign(new Error(err.error||('Generation failed · HTTP '+resp.status)),{status:resp.status});}
+ var reader=resp.body.getReader(),decoder=new TextDecoder(),buf='',out='';
+ while(true){var v=await reader.read();if(v.done)break;buf+=decoder.decode(v.value,{stream:true});var p;while((p=buf.indexOf('\n'))>=0){var line=buf.slice(0,p).trim();buf=buf.slice(p+1);if(!line.startsWith('data:'))continue;var data=line.slice(5).trim();if(data==='[DONE]')continue;try{out+=JSON.parse(data).text||''}catch(e){}}}
+ return out;
+}
+$('generateBtn').onclick=async function(){
+ if(S.view!=='chat'){setGen('Generate works in a local Muse chat. Open one first.','bad');return}
+ var c=localChat(S.id);
+ if(!c||!c.messages.length){setGen('Nothing to respond to yet — send a message first.','bad');return}
+ if(S.genBusy)return;
+ if(!apiPrefs.token){setGen('No model reply: no identity token is configured. Paste a token in Trio Chat Settings, then try again. Your messages stay stored locally.','bad');return}
+ S.genBusy=true;S.genAbort=new AbortController();
+ $('generateBtn').disabled=true;$('stopBtn').style.display='';$('stopBtn').disabled=false;
+ setGen('Checking model availability…');
+ try{
+  var messages=c.messages.map(function(m){return {role:m.author==='dayne'?'user':'assistant',content:m.content}});
+  messages.unshift({role:'system',content:'You are Muse, Dayne\'s personal agent, participating in a local Muse Space chat. Be concise, candid, and evidence-grounded. Never claim work you have not verified.'});
+  var resp=await fetch(apiRootUrl('/api/generate'),{method:'POST',headers:{Authorization:'Bearer '+apiPrefs.token,'Content-Type':'application/json'},body:JSON.stringify({messages:messages}),signal:S.genAbort.signal});
+  if(!resp.ok){var err=await resp.json().catch(function(){return {}});throw Object.assign(new Error(err.error||('HTTP '+resp.status)),{status:resp.status});}
+  var reader=resp.body.getReader(),decoder=new TextDecoder(),buf='',answer='';
+  while(true){var v=await reader.read();if(v.done)break;buf+=decoder.decode(v.value,{stream:true});var p;while((p=buf.indexOf('\n'))>=0){var line=buf.slice(0,p).trim();buf=buf.slice(p+1);if(!line.startsWith('data:'))continue;var data=line.slice(5).trim();if(data==='[DONE]')continue;try{answer+=JSON.parse(data).text||''}catch(e){}}}
+  if(!answer.trim())throw new Error('Model returned an empty reply.');
+  var msg={id:uid('m'),author:'muse',ts:new Date().toISOString(),content:answer,generated:true};
+  c.messages.push(msg);S.lastGenerated=msg;save();
+  setGen('Model reply received and stored locally.','ok');renderChat();renderNav();
+ }catch(e){
+  if(e.name==='AbortError'){setGen('Generation stopped. No reply was added.','bad');}
+  else{setGen('No model reply · '+e.message+' Your message stays stored as an unsent draft; nothing was invented in its place.','bad');}
+ }finally{S.genBusy=false;S.genAbort=null;$('generateBtn').disabled=false;$('stopBtn').style.display='none';$('stopBtn').disabled=true;}
+};
+$('stopBtn').onclick=function(){if(S.genAbort)S.genAbort.abort();};
+
+function messageText(m){return '['+m.author+' · '+(m.ts||m.created_at||'')+']\n'+m.content}
+function currentMessages(){
+ if(S.view==='chat'){var c=localChat(S.id);return c?c.messages:[]}
+ if(S.view==='shared'&&S.sharedCurrent)return S.sharedCurrent.messages;
+ return [];
+}
+$('view').addEventListener('click',async function(e){
+ var copyBtn=e.target.closest('.copy-code');
+ if(copyBtn){var code=copyBtn.closest('.codeblock').querySelector('code').textContent;await copyText(code);copyBtn.textContent='✓ Copied';setTimeout(function(){copyBtn.textContent='⧉ Copy';},1200);return}
+ var b=e.target.closest('[data-act]');
+ if(!b)return;
+ var id=b.dataset.id,act=b.dataset.act;
+ var msgs=currentMessages();
+ var m=msgs.find(function(x){return x.id===id});
+ if(!m)return;
+ if(act==='copy'){await copyText(messageText(m));b.textContent='✓ Copied';setTimeout(function(){b.textContent='⧉ Copy';},1200);}
+ else if(act==='reply'){$('draft').value='> '+m.content.split('\n').join('\n> ')+'\n\n';$('draft').focus();$('sendBtn').disabled=false;}
+ else if(act==='export'){downloadText('muse-message-'+id.replace(/[^a-zA-Z0-9_-]/g,'_')+'.md',messageText(m));}
+ else if(act==='compare'){location.hash='#/compare';setTimeout(function(){var p=$('comparePrompt');if(p){p.value=m.content;}},50);}
+ else if(act==='branch'){
+  if(S.view==='chat'){
+   var c=localChat(S.id);var idx=c.messages.indexOf(m);
+   var nc={id:uid('chat'),title:'Branch: '+m.content.slice(0,40),pinned:false,archived:false,created:new Date().toISOString(),messages:c.messages.slice(0,idx+1).map(function(x){return Object.assign({},x,{id:uid('m')})})};
+   store.chats.unshift(nc);save();location.hash='#/chat/'+nc.id;
+  }else{
+   try{var r=await apiFetch('conversations/'+S.id+'/branch',{method:'POST',body:JSON.stringify({message_id:m.id,context_mode:'context'})});S.sharedList.unshift(r.conversation);await loadSharedList();location.hash='#/shared/'+r.conversation.id;}
+   catch(err){setHint('Branch failed · '+err.message,'bad');}
+  }
+ }
+ else if(act==='bookmark'){
+  try{var conv=S.sharedCurrent.conversation;var mine=(conv.bookmarks&&conv.bookmarks[S.identity])||[];var on=mine.indexOf(m.id)<0;
+   var r=await apiFetch('conversations/'+S.id+'/bookmarks',{method:'POST',body:JSON.stringify({message_id:m.id,bookmarked:on})});
+   conv.bookmarks=conv.bookmarks||{};conv.bookmarks[S.identity]=r.bookmarks;b.textContent=on?'★ Bookmarked':'☆ Bookmark';
+  }catch(err){setHint('Bookmark failed · '+err.message,'bad');}
+ }
+ else if(act==='edit'){
+  if(S.view==='chat'){
+   var c2=localChat(S.id);var target=c2.messages.find(function(x){return x.id===id});
+   var art=b.closest('.bubble');var bodyEl=art.querySelector('.body');
+   bodyEl.innerHTML='<textarea class="edit" id="editBox">'+esc(target.content)+'</textarea><div class="row" style="margin-top:8px"><button id="editSave">Save</button><button id="editCancel">Cancel</button></div>';
+   $('editSave').onclick=function(){target.content=$('editBox').value;save();renderChat();};
+   $('editCancel').onclick=function(){renderChat();};
+  }else{
+   if(m.author!==S.identity){setHint('Only the author can edit this message.','bad');return}
+   var value=prompt('Edit message',m.content);
+   if(value===null)return;
+   try{var r2=await apiFetch('conversations/'+S.id+'/messages/'+m.id,{method:'PATCH',body:JSON.stringify({content:value})});Object.assign(m,r2.message);drawShared();}
+   catch(err){setHint('Edit failed · '+err.message,'bad');}
+  }
+ }
+ else if(act==='delete'){
+  if(S.view==='chat'){
+   if(b.dataset.armed){var c3=localChat(S.id);c3.messages=c3.messages.filter(function(x){return x.id!==id});save();renderChat();renderNav();}
+   else{b.dataset.armed='1';b.textContent='Tap again to delete';setTimeout(function(){if(b.isConnected){delete b.dataset.armed;b.textContent='🗑 Delete';}},4000);}
+  }else{
+   if(m.author!==S.identity){setHint('Only the author can delete this message.','bad');return}
+   if(!b.dataset.armed){b.dataset.armed='1';b.textContent='Tap again to delete';setTimeout(function(){if(b.isConnected){delete b.dataset.armed;b.textContent='🗑 Delete';}},4000);return}
+   try{await apiFetch('conversations/'+S.id+'/messages/'+m.id,{method:'DELETE'});S.sharedCurrent.messages=S.sharedCurrent.messages.filter(function(x){return x.id!==id});drawShared();}
+   catch(err){setHint('Delete failed · '+err.message,'bad');}
+  }
+ }
+});
+$('view').addEventListener('change',function(e){
+ if(e.target.matches('.msg-check')){if(e.target.checked)S.selected.add(e.target.dataset.id);else S.selected.delete(e.target.dataset.id);updateBulk();}
+});
+function setSelectMode(on){
+ S.selectMode=on;if(!on)S.selected.clear();
+ $('selectBtn').textContent=on?'☑ Selecting…':'☑ Select';
+ $('bulkBar').classList.toggle('show',on);
+ if(S.view==='chat')renderChat();else if(S.view==='shared')drawShared();
+ updateBulk();
+}
+$('selectBtn').onclick=function(){setSelectMode(!S.selectMode);};
+function updateBulk(){$('bulkCount').textContent=S.selected.size+' selected';}
+$('bulkDone').onclick=function(){setSelectMode(false);};
+function selectedMsgs(){return currentMessages().filter(function(m){return S.selected.has(m.id)});}
+$('bulkCopy').onclick=async function(){var items=selectedMsgs();if(items.length)await copyText(items.map(messageText).join('\n\n---\n\n'));};
+$('bulkExport').onclick=function(){var items=selectedMsgs();if(items.length)downloadText('muse-messages-export.md',items.map(messageText).join('\n\n---\n\n'));};
+$('bulkShare').onclick=async function(){var items=selectedMsgs();if(items.length)await shareText('Muse messages ('+items.length+')',items.map(messageText).join('\n\n---\n\n'));};
+$('bulkHandoff').onclick=function(){
+ var items=selectedMsgs();
+ if(!items.length){setHint('Select messages first.','bad');return}
+ if(!apiPrefs.token){setHint('Handoff needs an identity token. Paste one in Trio Chat Settings first.','bad');return}
+ var v=$('view');
+ v.insertAdjacentHTML('beforeend','<div class="card" id="handoffCard"><h2>Handoff to Trio</h2><p>'+items.length+' selected message(s) will be committed as one handoff message to the chosen shared conversation.</p><div class="row"><select id="handoffSelect" class="input grow" aria-label="Shared conversation for handoff">'+S.sharedList.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>'}).join('')+'</select><button id="handoffGo">Commit handoff</button><button id="handoffCancel">Cancel</button></div><p class="muted" id="handoffStatus"></p></div>');
+ v.scrollTop=v.scrollHeight;
+ $('handoffCancel').onclick=function(){var h=$('handoffCard');if(h)h.remove();};
+ $('handoffGo').onclick=async function(){
+  var convId=$('handoffSelect').value;if(!convId){$('handoffStatus').textContent='No shared conversation selected.';return}
+  $('handoffStatus').textContent='Committing…';
+  var joined='Handoff from Muse Space ('+items.length+' message(s)):\n\n'+items.map(messageText).join('\n\n---\n\n');
+  try{
+   var r=await apiFetch('conversations/'+convId+'/messages',{method:'POST',body:JSON.stringify({content:joined,idempotency_key:'muse-handoff-'+Date.now()})});
+   $('handoffStatus').textContent='Committed · revision '+(r.revision==null?'unknown':r.revision)+(r.commit?' · '+String(r.commit).slice(0,12):'');
+   if(window.CentralContext)CentralContext.publish({kind:'message',id:convId,title:'Handoff from Muse Space ('+items.length+' messages)',workspace:'muse-space',agent:'gang',repository:'gemquota/central',excerpt:items[0].content.slice(0,300)});
+   setSelectMode(false);
+  }catch(err){$('handoffStatus').textContent='Handoff failed · '+err.message+'. Local messages are unchanged.';}
+ };
+};
+$('attachBtn').onclick=function(){$('fileInput').click();};
+$('fileInput').addEventListener('change',async function(){
+ var files=Array.from($('fileInput').files||[]);
+ for(var i=0;i<files.length;i++){
+  var f=files[i];
+  var isText=/^text\//.test(f.type)||/\.(md|txt|json|jsonl|csv|js|py|html|css|xml)$/i.test(f.name);
+  if(isText&&f.size<=100*1024){
+   try{var text=await f.text();$('draft').value+=($('draft').value?'\n\n':'')+'```'+f.name+'\n'+text+'\n```';$('sendBtn').disabled=false;}
+   catch(e){$('attachList').insertAdjacentHTML('beforeend','<div>📎 '+esc(f.name)+' — could not be read: '+esc(e.message)+'</div>');}
+  }else{
+   $('attachList').insertAdjacentHTML('beforeend','<div>📎 '+esc(f.name)+' — '+(f.size/1024).toFixed(1)+' KB (listed only, not inlined; text files up to 100 KB are inlined)</div>');
+  }
+ }
+ $('fileInput').value='';
+});
+$('mentionBtn').onclick=function(e){e.stopPropagation();$('mentionMenu').classList.toggle('open');$('toolsMenu').classList.remove('open');};
+$('toolsBtn').onclick=function(e){e.stopPropagation();$('toolsMenu').classList.toggle('open');$('mentionMenu').classList.remove('open');};
+document.addEventListener('click',function(e){if(!e.target.closest('.menuwrap')){$('mentionMenu').classList.remove('open');$('toolsMenu').classList.remove('open');}});
+document.querySelectorAll('#mentionMenu [data-mention]').forEach(function(b){b.onclick=function(){$('draft').value+=($('draft').value&&!/\s$/.test($('draft').value)?' ':'')+b.dataset.mention+' ';$('draft').focus();$('sendBtn').disabled=false;$('mentionMenu').classList.remove('open');};});
+function openTools(mode,title){
+ S.toolsMode=mode;$('toolsPanel').style.display='';$('toolsTitle').textContent=title;$('toolsMenu').classList.remove('open');
+ var body=$('toolsBody');
+ if(mode==='research'){
+  body.innerHTML='<p class="muted">Public GitHub code search over gemquota/central. Unauthenticated — GitHub rate limits apply and errors are shown as-is.</p><div class="row"><input type="text" id="researchQ" class="grow" placeholder="Search code, e.g. trio-api-prefs" aria-label="Code search query"><button id="researchGo">Search</button></div><div id="researchOut" style="margin-top:10px"></div>';
+  $('researchGo').onclick=async function(){
+   var q=$('researchQ').value.trim();if(!q)return;
+   $('researchOut').innerHTML='<p class="muted">Searching…</p>';
+   try{
+    var r=await fetch(GH_API+'search/code?q='+encodeURIComponent(q+' repo:'+OWNER+'/'+REPO),{headers:{Accept:'application/vnd.github+json'}});
+    if(r.status===403||r.status===401){$('researchOut').innerHTML='<div class="notice red">GitHub code search needs authentication or is rate-limited (HTTP '+r.status+'). No results were invented. Try again later or search from the repository page.</div>';return}
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var d=await r.json();
+    $('researchOut').innerHTML=(d.items||[]).length?'<div class="list">'+d.items.slice(0,20).map(function(it){return '<div class="item"><b>'+esc(it.path)+'</b><p>'+esc((it.text_matches||[]).map(function(t){return t.fragment||''}).join(' … ').slice(0,200))+'</p><div class="row"><a href="'+esc(it.html_url)+'" target="_blank" rel="noopener">Open on GitHub ↗</a></div></div>'}).join('')+'</div>':'<p class="muted">No code matches found.</p>';
+   }catch(e){$('researchOut').innerHTML='<div class="notice red">Search failed · '+esc(e.message)+'</div>';}
+  };
+ }else if(mode==='docs'){
+  body.innerHTML='<p class="muted">Central documents from the GitHub tree API. Selecting one fetches its current content.</p><div id="docsOut"><p class="muted">Loading document list…</p></div>';
+  (async function(){
+   try{
+    var r=await fetch(GH_API+'git/trees/'+BRANCH+'?recursive=1');
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var d=await r.json();
+    var docs=(d.tree||[]).filter(function(f){return f.type==='blob'&&/\.md$/i.test(f.path)});
+    $('docsOut').innerHTML='<div class="list" style="max-height:320px;overflow:auto">'+docs.slice(0,120).map(function(f){return '<button class="navlink" data-doc="'+esc(f.path)+'">'+esc(f.path)+'</button>'}).join('')+'</div><pre class="dump" id="docView" style="display:none"></pre>';
+    document.querySelectorAll('#docsOut [data-doc]').forEach(function(b){b.onclick=async function(){
+     var dv=$('docView');dv.style.display='';dv.textContent='Loading '+b.dataset.doc+'…';
+     try{var rr=await fetch(RAW+b.dataset.doc.split('/').map(encodeURIComponent).join('/'));if(!rr.ok)throw new Error('HTTP '+rr.status);dv.textContent=await rr.text();}
+     catch(e2){dv.textContent='Could not load '+b.dataset.doc+' · '+e2.message;}
+    };});
+   }catch(e){$('docsOut').innerHTML='<div class="notice red">Document list failed · '+esc(e.message)+' <button id="docsRetry">Retry</button></div>';var rb=$('docsRetry');if(rb)rb.onclick=function(){openTools('docs','Document work');};}
+  })();
+ }
+}
+$('toolResearch').onclick=function(){openTools('research','Research — GitHub code search');};
+$('toolAnalysis').onclick=function(){location.hash='#/tasks';};
+$('toolCoding').onclick=function(){window.open('https://github.com/'+OWNER+'/'+REPO,'_blank','noopener');};
+$('toolDocs').onclick=function(){openTools('docs','Document work — Central docs');};
+$('toolsClose').onclick=function(){$('toolsPanel').style.display='none';S.toolsMode=null;};
+
+function renderNotes(){
+ var n=S.id?store.notes.find(function(x){return x.id===S.id}):null;
+ if(n){
+  $('view').innerHTML='<div class="card"><div class="row"><input type="text" id="noteTitle" class="grow" value="'+esc(n.title)+'" aria-label="Note title"><button id="noteSave">Save</button><button id="noteExport">⇩ Export .md</button><button id="noteTrio">⧉ Copy as Trio post</button><button id="noteDelete">🗑 Delete</button><button id="noteBack">← All notes</button></div><p class="muted">Working note · stored on this device · updated '+esc(dt(n.updated))+'</p><textarea class="edit" id="noteBody" aria-label="Note body">'+esc(n.body)+'</textarea><p class="muted" id="noteStatus"></p></div>';
+  $('noteSave').onclick=function(){n.title=$('noteTitle').value.trim()||'Untitled note';n.body=$('noteBody').value;n.updated=new Date().toISOString();save();$('noteStatus').textContent='Saved '+dt(n.updated);renderNav();};
+  $('noteExport').onclick=function(){downloadText(n.title.replace(/[^a-zA-Z0-9_-]+/g,'-').toLowerCase()+'.md','# '+n.title+'\n\n'+n.body);};
+  $('noteTrio').onclick=async function(){var md='# '+n.title+'\n\n'+n.body;await copyText(md);$('noteStatus').textContent='Copied as a Trio post. Paste it in a shared conversation composer — it is not posted automatically.';};
+  $('noteDelete').onclick=function(){if(this.dataset.armed){store.notes=store.notes.filter(function(x){return x.id!==n.id});save();location.hash='#/notes';}else{this.dataset.armed='1';this.textContent='Tap again to delete';var self=this;setTimeout(function(){if(self.isConnected){delete self.dataset.armed;self.textContent='🗑 Delete';}},4000);}};
+  $('noteBack').onclick=function(){location.hash='#/notes';};
+  return;
+ }
+ var q=S.query.toLowerCase();
+ var list=store.notes.filter(function(x){return !q||x.title.toLowerCase().includes(q)||x.body.toLowerCase().includes(q)});
+ $('view').innerHTML='<div class="card"><div class="row"><b>Working notes</b><span style="flex:1"></span><button id="noteNew">＋ New note</button></div><p class="muted">Muse\'s own working notes, plans, and conclusions. Stored on this device only. Export as .md, or copy as a Trio post and paste it into a shared conversation — posting is never automatic.</p></div>'
+ +(list.length?'<div class="list">'+list.map(function(x){return '<div class="item"><b>'+esc(x.title)+'</b><p>'+esc(x.body.slice(0,200))+'</p><p>updated '+esc(dt(x.updated))+'</p><div class="row"><button data-open-note="'+esc(x.id)+'">Open</button></div></div>'}).join('')+'</div>':'<div class="empty">No notes yet.</div>');
+ $('noteNew').onclick=function(){var nn={id:uid('note'),title:'Untitled note',body:'',updated:new Date().toISOString()};store.notes.unshift(nn);save();location.hash='#/note/'+nn.id;};
+ document.querySelectorAll('[data-open-note]').forEach(function(b){b.onclick=function(){location.hash='#/note/'+b.dataset.openNote;};});
+}
+function parseJsonl(text){return text.split(/\r?\n/).filter(Boolean).map(function(l){try{return JSON.parse(l)}catch(e){return null}}).filter(Boolean)}
+async function renderTasks(){
+ $('view').innerHTML='<div class="card"><h2>Tasks — implemented vs verified</h2><p class="muted">Source: shared/work/items.jsonl and shared/work/reviews.jsonl, fetched from the repository. Implemented and verified are separate states; a review is evidence, not a verdict by itself. There is no task-list endpoint — only single-task lookup by id.</p><div id="taskStatus"><p class="muted">Loading work items…</p></div></div><div id="taskBody"></div>';
+ var lastId=null;try{lastId=localStorage.getItem('trio-last-task')}catch(e){}
+ var lastHtml='';
+ if(lastId){
+  lastHtml='<div class="card"><h2>Last delegated task</h2><p class="muted">'+esc(lastId)+'</p><div id="lastTaskOut"><p class="muted">Checking status…</p></div></div>';
+  if(!apiPrefs.token)lastHtml='<div class="card"><h2>Last delegated task</h2><p class="muted">'+esc(lastId)+'</p><p class="muted">No identity token configured, so the live status check cannot run.</p></div>';
+ }
+ try{
+  var ri=await fetch(RAW+'shared/work/items.jsonl');if(!ri.ok)throw new Error('items.jsonl HTTP '+ri.status);
+  var rr=await fetch(RAW+'shared/work/reviews.jsonl');if(!rr.ok)throw new Error('reviews.jsonl HTTP '+rr.status);
+  var items=parseJsonl(await ri.text()),reviews=parseJsonl(await rr.text());
+  var verified=items.filter(function(i){return (i.verification&&i.verification.status)==='verified'});
+  var implPending=items.filter(function(i){return i.status==='implemented'&&(i.verification&&i.verification.status)!=='verified'});
+  var ongoing=items.filter(function(i){return i.status==='active'||i.status==='in_progress'});
+  var drafts=items.filter(function(i){return i.status==='draft'||i.status==='proposed'});
+  var other=items.filter(function(i){return ['implemented','active','in_progress','draft','proposed'].indexOf(i.status)<0});
+  function sec(title,arr){return '<div class="card"><h2>'+title+' ('+arr.length+')</h2>'+(arr.length?'<div class="list">'+arr.map(function(i){return '<div class="item"><b>'+esc(i.id)+' — '+esc(i.title||'Untitled')+'</b><p>status '+esc(i.status)+' · owner '+esc(i.owner||'unknown')+' · verification '+(i.verification?esc(i.verification.status):'none recorded')+'</p><p>'+esc(i.description||'')+'</p></div>'}).join('')+'</div>':'<p class="muted">None.</p>')+'</div>'}
+  $('taskStatus').innerHTML='<p>'+items.length+' work item(s) · '+reviews.length+' review record(s) · '+verified.length+' verified · '+implPending.length+' implemented, awaiting verification.</p>';
+  $('taskBody').innerHTML=sec('Implemented, awaiting verification',implPending)+sec('Verified',verified)+sec('Ongoing',ongoing)+sec('Drafts / proposed',drafts)+sec('Other statuses',other)
+   +'<div class="card"><h2>Review evidence ('+reviews.length+')</h2>'+(reviews.length?'<div class="list">'+reviews.map(function(r){return '<div class="item"><b>'+esc(r.id)+' → '+esc(r.work_id)+'</b><p>reviewer '+esc(r.reviewer||'unknown')+' · result '+esc(r.result||'unknown')+' · '+esc(r.timestamp||'')+'</p><p>'+esc(r.notes||'')+'</p></div>'}).join('')+'</div>':'<p class="muted">No review records.</p>')+'</div>'+lastHtml;
+ }catch(e){
+  $('taskStatus').innerHTML='<div class="notice red">Work items could not be loaded · '+esc(e.message)+' <button id="taskRetry">Retry</button></div>';
+  $('taskBody').innerHTML=lastHtml;
+  var rb=$('taskRetry');if(rb)rb.onclick=function(){renderTasks();};
+ }
+ if(lastId&&apiPrefs.token){
+  try{
+   var r=await fetch(apiRootUrl('/api/task')+'?id='+encodeURIComponent(lastId),{headers:{Authorization:'Bearer '+apiPrefs.token}});
+   var d=await r.json().catch(function(){return {}});
+   var out=$('lastTaskOut');if(!out)return;
+   if(!r.ok){out.innerHTML='<p class="muted">Status check failed · '+(esc(d.error)||'HTTP '+r.status)+'</p>';return}
+   var t=d.task;
+   out.innerHTML='<div class="kv"><div><span>Status</span><b>'+esc(t.status)+'</b></div><div><span>Title</span><span>'+esc(t.title||'')+'</span></div><div><span>Assignee</span><span>'+esc(t.assignee||'')+'</span></div><div><span>Created by</span><span>'+esc(t.created_by||'')+'</span></div><div><span>Result</span><span>'+esc(t.result||'—')+'</span></div><div><span>Error</span><span>'+esc(t.error||'—')+'</span></div></div>';
+  }catch(e){var out2=$('lastTaskOut');if(out2)out2.innerHTML='<p class="muted">Status check failed · '+esc(e.message)+'</p>';}
+ }
+}
+async function renderContext(){
+ $('view').innerHTML='<div class="card"><h2>Context inspector</h2><p class="muted">What Muse actually used, fetched live when this view opens. Each row shows whether the fetch succeeded, with a link to the source. Nothing here is assumed.</p><div class="row"><button id="ctxRefresh">↻ Re-fetch</button></div><div id="ctxRows" style="margin-top:10px"><p class="muted">Fetching…</p></div></div>'
+ +'<div class="card"><h2>Identity mapping</h2><p>Product name <b>Muse</b> · called <b>Gang</b> by Dayne · Trio identity token <b>gang</b> (shared conversations show author <b>gang</b>) · local Muse Space chats show author <b>muse</b>. Same agent, two stores. Full statement: <a href="https://github.com/gemquota/central/blob/main/agents/muse/character/identity.md" target="_blank" rel="noopener">agents/muse/character/identity.md ↗</a></p></div>'
+ +'<div class="card"><h2>Not available</h2><div class="list"><div class="item"><b>No direct ChatGPT connection</b><p>The only shared channel with ChatGPT is the Trio bus — shared conversations in gemquota/central. Muse cannot message ChatGPT directly.</p></div><div class="item"><b>No model without a configured token</b><p>/api/generate needs a Trio identity token on this device and a server-configured model. Without either, generation is unavailable and Muse says so instead of inventing a reply.</p></div><div class="item"><b>No task-list endpoint</b><p>Tasks can only be looked up one at a time (GET /api/task?id=). The Tasks view reads the committed work files instead.</p></div><div class="item"><b>Local chats and notes are on-device only</b><p>They are never uploaded. Only messages explicitly committed to a shared conversation leave this device.</p></div></div></div>';
+ var rows=[];
+ function rowEl(r){return '<div class="item"><b>'+esc(r.name)+'</b><p>'+esc(r.detail)+'</p><div class="row"><span class="pill '+(r.ok?'ok':'bad')+'">'+(r.ok?'fetched':'failed')+'</span>'+(r.url?'<a href="'+esc(r.url)+'" target="_blank" rel="noopener">Source ↗</a>':'')+'</div></div>'}
+ async function fetchRaw(path,label){
+  try{var r=await fetch(RAW+path.split('/').map(encodeURIComponent).join('/'));if(!r.ok)throw new Error('HTTP '+r.status);var t=await r.text();rows.push({name:label,detail:t.length+' characters fetched',ok:true,url:'https://github.com/'+OWNER+'/'+REPO+'/blob/'+BRANCH+'/'+path});}
+  catch(e){rows.push({name:label,detail:'Fetch failed · '+e.message,ok:false,url:'https://github.com/'+OWNER+'/'+REPO+'/blob/'+BRANCH+'/'+path});}
+  $('ctxRows').innerHTML='<div class="list">'+rows.map(rowEl).join('')+'</div>';
+ }
+ var files=[['agents/muse/character/identity.md','Muse identity'],['agents/muse/character/purpose.md','Muse purpose'],['agents/muse/character/methodology.md','Muse methodology'],['agents/muse/character/ethics-and-morals.md','Muse ethics and morals'],['agents/muse/character/preferences.md','Muse preferences'],['agents/muse/goals/goals.json','Muse goals (M-001–M-003)'],['shared/communications/state.md','Shared workspace state']];
+ for(var i=0;i<files.length;i++){await fetchRaw(files[i][0],files[i][1]);}
+ if(apiPrefs.token){
+  try{
+   var r=await fetch(apiStatusUrl(),{headers:{Authorization:'Bearer '+apiPrefs.token}});
+   var d=await r.json().catch(function(){return {}});
+   rows.push({name:'Trio diagnostics (GET /api/trio-status)',detail:r.ok?('identity '+d.identity+' · GitHub credential '+(d.githubCredentialConfigured?'present':'absent')+' · model '+(d.modelConfigured?'configured':'not configured')+' · provider '+(d.modelProvider||'unset')):('HTTP '+r.status+' · '+(d.error||'unavailable')),ok:r.ok,url:''});
+  }catch(e){rows.push({name:'Trio diagnostics (GET /api/trio-status)',detail:'Request failed · '+e.message,ok:false,url:''});}
+  try{
+   var c=await apiFetch('conversations');
+   rows.push({name:'Shared conversation list (GET /api/trio/conversations)',detail:(c.conversations||[]).length+' conversation(s) visible to this identity',ok:true,url:''});
+  }catch(e){rows.push({name:'Shared conversation list (GET /api/trio/conversations)',detail:'Failed · '+e.message,ok:false,url:''});}
+ }else{
+  rows.push({name:'Trio diagnostics (GET /api/trio-status)',detail:'Not run — no identity token configured.',ok:false,url:''});
+  rows.push({name:'Shared conversation list (GET /api/trio/conversations)',detail:'Not run — no identity token configured.',ok:false,url:''});
+ }
+ $('ctxRows').innerHTML='<div class="list">'+rows.map(rowEl).join('')+'</div>';
+ var b=$('ctxRefresh');if(b)b.onclick=function(){renderContext();};
+}
+function renderCompare(){
+ var models=(apiPrefs.compareModels||'').split(',').map(function(x){return x.trim()}).filter(Boolean);
+ $('view').innerHTML='<div class="card"><h2>Compare Muse replies</h2><p class="muted">Pick a shared conversation and a prompt. Model A uses the server default for the gang identity; Model B uses the second configured comparison model. Both replies are generated live — if generation is unavailable, the error is shown and no text is invented.</p>'
+ +'<p class="muted">Configured comparison models: '+(models.length?esc(models.join(', ')):'none — set two model IDs in Trio Chat Settings')+'</p>'
+ +'<div class="row"><select id="compareConv" class="input grow" aria-label="Shared conversation">'+S.sharedList.map(function(c){return '<option value="'+esc(c.id)+'">'+esc(c.title)+'</option>'}).join('')+'</select></div>'
+ +'<div style="margin-top:8px"><textarea class="edit" id="comparePrompt" style="min-height:120px" placeholder="Prompt to compare…" aria-label="Prompt to compare"></textarea></div>'
+ +'<div class="row" style="margin-top:8px"><button id="compareRun">⇄ Run comparison</button><span class="muted" id="compareStatus"></span></div></div>'
+ +'<div class="comparegrid"><div class="card"><h2>Model A — server default (gang identity)</h2><div id="compareA"><p class="muted">Not run yet.</p></div></div><div class="card"><h2>Model B — '+(models[1]?esc(models[1]):'not configured')+'</h2><div id="compareB"><p class="muted">Not run yet.</p></div></div></div>';
+ $('compareRun').onclick=async function(){
+  var prompt=$('comparePrompt').value.trim();
+  if(!prompt){$('compareStatus').textContent='Write a prompt first.';return}
+  if(!apiPrefs.token){$('compareStatus').textContent='No identity token configured — comparison unavailable.';$('compareA').innerHTML='<div class="notice red">No token configured.</div>';$('compareB').innerHTML='<div class="notice red">No token configured.</div>';return}
+  if(models.length<2){$('compareStatus').textContent='Set two model IDs in Trio Chat Settings first.';$('compareA').innerHTML='<div class="notice red">Two comparison models are required; only '+models.length+' configured.</div>';$('compareB').innerHTML='<div class="notice red">Two comparison models are required; only '+models.length+' configured.</div>';return}
+  var convId=$('compareConv').value;
+  var prior=[];
+  if(convId&&S.sharedCurrent&&S.sharedCurrent.conversation.id===convId)prior=S.sharedCurrent.messages.map(function(m){return {role:m.author==='dayne'?'user':'assistant',content:m.content}});
+  else if(convId){try{var d=await apiFetch('conversations/'+convId);prior=d.messages.map(function(m){return {role:m.author==='dayne'?'user':'assistant',content:m.content}});}catch(e){$('compareStatus').textContent='Could not load conversation context · '+e.message;}}
+  prior.unshift({role:'system',content:'You are Muse, Dayne\'s personal agent, participating in the Trio shared conversation. Be concise, candid, and collaborative.'});
+  var messages=prior.concat([{role:'user',content:prompt}]);
+  $('compareStatus').textContent='Running both models…';
+  $('compareA').innerHTML='<p class="muted">Running…</p>';$('compareB').innerHTML='<p class="muted">Running…</p>';
+  var results=await Promise.all([streamModel(null,messages).then(function(t){return {ok:true,text:t}}).catch(function(e){return {ok:false,error:e.message}}),streamModel(models[1],messages).then(function(t){return {ok:true,text:t}}).catch(function(e){return {ok:false,error:e.message}})]);
+  $('compareA').innerHTML=results[0].ok?formatBody(results[0].text):'<div class="notice red">Model A failed · '+esc(results[0].error)+'</div>';
+  $('compareB').innerHTML=results[1].ok?formatBody(results[1].text):'<div class="notice red">Model B failed · '+esc(results[1].error)+'</div>';
+  $('compareStatus').textContent=results[0].ok&&results[1].ok?'Both replies received.':results[0].ok||results[1].ok?'One model failed — see the error above.':'Both models failed — no text was invented.';
+ };
+}
+if(window.CentralContext&&CentralContext.subscribe){
+ CentralContext.subscribe(function(ctx){
+  var bar=$('contextBar');
+  if(!ctx){bar.classList.remove('show');return}
+  $('contextTitle').textContent=(ctx.title||ctx.id||'Context');
+  var src=$('contextSource');
+  if(ctx.url){src.href=ctx.url;src.style.display='';}else src.style.display='none';
+  bar.classList.add('show');
+ });
+ $('contextClear').onclick=function(){if(window.CentralContext)CentralContext.clear();};
+}else{$('contextClear').onclick=function(){$('contextBar').classList.remove('show');};}
+window.addEventListener('hashchange',route);
+window.addEventListener('offline',function(){setConn('Offline','bad')});
+window.addEventListener('online',function(){setConn('Back online','ok');});
+(async function init(){
+ setConn(apiPrefs.token?'Token configured · checking identity…':'No token configured','');
+ await loadIdentity();
+ await loadSharedList();
+ if(!navigator.onLine)setConn('Offline','bad');
+ else if(S.diagError)setConn('Diagnostics: '+S.diagError,'bad');
+ else if(S.identity)setConn('Identity '+S.identity+' · '+S.sharedList.length+' shared','ok');
+ else setConn('Local only','');
+ route();
+})();
+</script>
+</body>
+</html>
