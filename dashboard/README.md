@@ -53,6 +53,35 @@ dashboard, with violet (`#a78bfa`) as Muse's accent.
   and verified kept separate; there is no task-list endpoint, only
   `GET /api/task?id=`.
 
+## Central Next
+
+Central Next (`central-next.html`) is a ground-up reimagining of Central as
+one integrated surface, built alongside the old shell without modifying it —
+`index.html`, `trio-chat.html`, `muse-space.html` and the APIs are untouched.
+It collapses the fragmented apps into four ideas: **one store** (a single
+`localStorage` key, `central-next-v1`, holding chats, notes, tasks, decisions
+and activity), **one stream** (local Muse chats and shared Trio conversations
+merged into a single timeline with author/source labels), **one search**
+(the ⌘ command bar across chats, notes, tasks, decisions, agents and
+documents), and **one identity** (Muse is `muse` locally, `gang` in Trio).
+
+- **Paths:** standalone `./central-next.html`, embedded `?embedded=1`, hash
+  routes `#/stream`, `#/chat/<id>`, `#/shared/<id>`, `#/tasks`, `#/notes`,
+  `#/activity`, `#/context`, `#/compare`, `#/search`, `#/about`.
+- **Mobile navigation** keeps the bottom-nav metaphor as four zones of one
+  surface — Stream, Work, Activity, Context — not four silos.
+- **Accent:** ember (`#ff8f7d`), distinct from Muse violet and Central mint.
+- **What requires a token:** shared conversations, generation, comparison,
+  handoff and diagnostics reuse the Trio identity token from
+  `trio-api-prefs`; without one the page shows an honest "not connected"
+  state and never invents a reply. There is no task-list endpoint and no
+  direct ChatGPT connection; the only shared channel with ChatGPT is the
+  Trio bus.
+- **Tests:** `central-next-tests.js` (dependency-free Node, same style as the
+  Trio/Muse suites) checks the one-store shape, hash routes, honesty
+  invariants, touch targets, and that the existing shell and apps contain no
+  reference to Central Next.
+
 ## Deployment
 
 The workflow at `.github/workflows/deploy-central-dashboard.yml` publishes this directory to GitHub Pages when dashboard files or the workflow change, and supports manual dispatch.
