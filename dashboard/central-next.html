@@ -124,6 +124,10 @@ pre.dump{background:#080d12;border:1px solid var(--line);border-radius:9px;paddi
 .comparegrid{grid-template-columns:1fr}
 .main{padding-bottom:76px}
 .topbar .command input{font-size:12px}
+.topbar{flex-wrap:wrap}
+.topbar .title{flex:1;min-width:0}
+.topbar .command{flex:1 1 100%;order:3}
+.topbar .status{white-space:normal;text-align:right;max-width:55%}
 .tlitem{grid-template-columns:74px 9px minmax(0,1fr)}
 .bottomnav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;position:fixed;z-index:45;left:0;right:0;bottom:0;background:#090f16f5;border-top:1px solid var(--line);padding:6px max(10px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));backdrop-filter:blur(16px)}
 .bottomnav button{min-width:0;border:1px solid transparent;border-radius:11px;background:transparent;color:var(--muted);padding:8px 4px;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px}

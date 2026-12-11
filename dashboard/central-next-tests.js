@@ -25,6 +25,7 @@ assert.ok(html.includes("There is no task-list endpoint")||html.includes("no tas
 assert.ok(html.includes("No direct ChatGPT connection"),"no direct ChatGPT connection is stated plainly");
 assert.ok(html.includes("author \"gang\"")||html.includes("author <b>gang</b>"),"gang/muse identity mapping is stated");
 assert.ok(html.includes("min-height:44px"),"touch target CSS");
+assert.ok(html.includes(".topbar{flex-wrap:wrap}"),"mobile topbar must wrap so the diagnostics status cannot cover the search box");
 assert.ok(!html.includes("onmouseover"),"no hover-only event handlers");
 assert.ok(!html.includes("ghp_")&&!/sk-[A-Za-z0-9]{8,}/.test(html),"no hardcoded credential material");
 assert.ok(html.includes("--accent:#ff8f7d"),"Central Next ember accent is defined");
