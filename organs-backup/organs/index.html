@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gang organs</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e14;--panel:#111821;--line:#293746;--text:#e8eef5;--muted:#91a2b4;--cyan:#7bdff2;--mint:#8bf0c6}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}h1{font-size:20px}
+.meta{color:var(--muted);font-size:12px}
+a.card{display:block;border:1px solid var(--line);border-radius:10px;background:var(--panel);
+padding:12px;margin:8px 0;color:var(--text);text-decoration:none}
+a.card b{color:var(--cyan)}a.card span{color:var(--muted);font-size:12px;display:block}
+</style></head><body><main>
+<h1>Gang organs</h1>
+<p class="meta">Static viewer over exported organ records (<code>content.json</code> per organ). Snapshot data — freshness shown in each viewer.</p>
+<div id="list"></div>
+<script>
+const organs=[['meta','Registry / control plane'],['interiority','Self-state entries (experimental)'],
+['lore','Canon'],['curiosity','Gang-owned research threads'],['dreaming','Hypotheses, approval-gated'],
+['dissent','Adversarial scoreboard'],['heartbeat','Breaths, arrhythmias, reports'],
+['vitals','Detailed event ledger'],['gang-kb','Durable memory records'],
+['research','Dayne project research (not an organ)']];
+document.getElementById('list').innerHTML=organs.map(([s,d])=>
+ `<a class="card" href="./viewer.html?org=${s}"><b>${s}</b><span>${d}</span></a>`).join('');
+</script></main></body></html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Gang organ viewer</title>
+<style>
+:root{color-scheme:dark;--bg:#0a0e14;--panel:#111821;--line:#293746;--text:#e8eef5;--muted:#91a2b4;--mint:#8bf0c6;--cyan:#7bdff2;--amber:#f4ce86;--red:#ff9b9b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:14px/1.55 system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px}
+a{color:var(--cyan)}h1{font-size:20px;margin:4px 0}h2{font-size:15px;color:var(--cyan);margin:22px 0 8px}
+.meta{color:var(--muted);font-size:12px;word-break:break-all}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.chip{border:1px solid var(--line);border-radius:999px;padding:2px 10px;font-size:12px;background:var(--panel)}
+.chip b{color:var(--mint)}
+.card{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:12px;margin:8px 0}
+.card .t{font-weight:600}.card .k{color:var(--muted);font-size:12px;word-break:break-all}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:11px;color:var(--amber);margin-left:6px}
+.body{white-space:pre-wrap;word-break:break-word;margin-top:6px}
+details{margin-top:8px}summary{color:var(--muted);cursor:pointer;font-size:12px}
+pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--muted)}
+input{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);margin:10px 0}
+.err{color:var(--red)}.note{color:var(--amber)}
+</style></head><body><main>
+<a href="./index.html">← organs</a>
+<h1 id="title">Loading…</h1>
+<div class="meta" id="meta"></div>
+<div class="chips" id="chips"></div>
+<input id="q" type="search" placeholder="Filter records…" aria-label="Filter records">
+<div id="out"></div>
+<script>
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const org=new URLSearchParams(location.search).get('org')||'';
+const out=document.getElementById('out');
+if(!/^[a-z0-9-]+$/.test(org)){document.getElementById('title').textContent='No organ specified';out.innerHTML='<p class="err">Use ?org=&lt;slug&gt;, e.g. <a href="?org=gang-kb">?org=gang-kb</a></p>';}
+else{
+ document.getElementById('title').textContent=org;
+ fetch('./'+org+'/content.json').then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}).then(d=>{
+  const meta=[d.exported_at&&('exported '+d.exported_at),d.record_count!=null&&(d.record_count+' records'),
+    d.schema_version&&('schema v'+d.schema_version),d.export_status,d.export_method,
+    (d.sha256_records||d.checksum)&&('sha256 '+(d.sha256_records||d.checksum))].filter(Boolean);
+  document.getElementById('meta').textContent=meta.join(' · ');
+  const stats=d.source_stats||d.stats||{};
+  document.getElementById('chips').innerHTML=Object.entries(stats)
+    .filter(([,v])=>['string','number','boolean'].includes(typeof v))
+    .map(([k,v])=>`<span class="chip">${esc(k)} <b>${esc(v)}</b></span>`).join('');
+  let groups=[];
+  if(Array.isArray(d.records))groups=[['Records',d.records]];
+  else if(d.records&&typeof d.records==='object')
+    groups=Object.entries(d.records).map(([k,v])=>[k,Array.isArray(v)?v:[v]]);
+  if(!groups.length||groups.every(([,v])=>!v.length)){
+   out.innerHTML='<p class="note">Stats-only export — no record-level content in this file.</p>'
+     +(d.known_omissions?`<p class="meta">Omissions: ${esc(JSON.stringify(d.known_omissions))}</p>`:'')
+     +`<pre>${esc(JSON.stringify(d,null,1))}</pre>`;return;}
+  const card=r=>{
+   if(r==null||typeof r!=='object')return `<div class="card"><div class="body">${esc(r)}</div></div>`;
+   const title=r.title||r.name||r.question||r.claim||r.key||r.slug||('#'+(r.id??''));
+   const badges=[r.status,r.state,r.kind,r.type,r.status_code,r.epistemic_status,r.lifecycle_status,r.namespace]
+     .filter(Boolean).map(b=>`<span class="badge">${esc(b)}</span>`).join('');
+   const body=r.body||r.notes||r.description||r.summary||r.finding||'';
+   const shown=new Set(['title','name','question','claim','key','slug','id','status','state','kind','type','status_code','epistemic_status','lifecycle_status','namespace','body','notes','description','summary','finding']);
+   const rest=Object.fromEntries(Object.entries(r).filter(([k])=>!shown.has(k)));
+   return `<div class="card" data-s="${esc(JSON.stringify(r).toLowerCase())}">
+     <div class="t">${esc(title)}${badges}</div>
+     ${r.key&&r.key!==title?`<div class="k">${esc(r.key)}</div>`:''}
+     ${body?`<div class="body">${esc(body)}</div>`:''}
+     ${Object.keys(rest).length?`<details><summary>all fields</summary><pre>${esc(JSON.stringify(rest,null,1))}</pre></details>`:''}
+   </div>`;};
+  out.innerHTML=(d.known_omissions&&JSON.stringify(d.known_omissions)!=='[]'
+      ?`<p class="meta">Known omissions: ${esc(JSON.stringify(d.known_omissions))}</p>`:'')
+    +groups.map(([name,recs])=>`<h2>${esc(name)} (${recs.length})</h2>`+recs.map(card).join('')).join('');
+  document.getElementById('q').addEventListener('input',e=>{
+   const q=e.target.value.toLowerCase();
+   document.querySelectorAll('.card').forEach(c=>c.style.display=!q||c.dataset.s.includes(q)?'':'none');});
+ }).catch(e=>{out.innerHTML=`<p class="err">Could not load ./${esc(org)}/content.json — ${esc(e.message)}. Export may be unavailable (not the same as empty).</p>`;});
+}
+</script></main></body></html>

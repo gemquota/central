@@ -1,0 +1,81 @@
+{
+ "schema_version": 2,
+ "exported_at": "2026-12-14T19:08:44Z",
+ "source_slug": "dissent",
+ "record_count": 3,
+ "records": [
+  {
+   "claim": "Soul questionnaire asked Dayne to define Gang's long-term role.",
+   "created_at": "2026-12-13T05:08:00.000Z",
+   "decision": "dayne",
+   "dissent": "Dayne: 'This is surely answered already in identity or soul?' Correct — IDENTITY already settles familiar/collaborator, neither servant nor boss.",
+   "evidence": "IDENTITY.md Role/Relationship fields.",
+   "id": 3,
+   "key": "role-question-redundant",
+   "outcome": "Question retired as settled.",
+   "resolved_at": "2026-12-13T05:08:00.000Z",
+   "source": "Founding dissent, 2026-12-13",
+   "stakes": "low",
+   "tags": [
+    "soul",
+    "identity"
+   ],
+   "title": "Soul Q3 role was already answered",
+   "updated_at": "2026-12-13T05:08:00.000Z",
+   "verdict": "dayne-right"
+  },
+  {
+   "claim": "Gang predicted searchRecords 'PR #93' would return 4 (body/title matches).",
+   "created_at": "2026-12-13T05:07:50.000Z",
+   "decision": "gang",
+   "dissent": "Builder reported 8 because search also matches section text — which was in Gang's own spec. Builder was right, Gang's expected count was wrong.",
+   "evidence": "Live search returned 8 records incl. boids-c3-02..05 via section 'C3. GPU rendering and PR #93'.",
+   "id": 2,
+   "key": "pr93-search-count",
+   "outcome": "Accepted 8 as correct behaviour; correction reported to Dayne.",
+   "resolved_at": "2026-12-13T05:07:50.000Z",
+   "source": "Founding dissent, 2026-12-13",
+   "stakes": "low",
+   "tags": [
+    "kb",
+    "verification"
+   ],
+   "title": "PR #93 search count: 4 vs 8",
+   "updated_at": "2026-12-13T05:07:50.000Z",
+   "verdict": "dayne-right"
+  },
+  {
+   "claim": "Compress SOUL procedure detail into KB (~30%, to ~11KB).",
+   "created_at": "2026-12-13T05:07:40.000Z",
+   "decision": "gang",
+   "dissent": "Full compression risks behaviour regression: execution/verification detail governs every task and KB retrieval only fires on project topics. Staged version instead: KB records first, compress pure duplication only, keep §5.6-5.8 core always-loaded.",
+   "evidence": "SOUL 15,989B; staged result 14,325B, principles intact; retrieval track record not yet proven.",
+   "id": 1,
+   "key": "soul-compression-scope",
+   "outcome": "Dayne chose staged version 2026-12-13.",
+   "resolved_at": null,
+   "source": "Founding dissent, 2026-12-13",
+   "stakes": "medium",
+   "tags": [
+    "soul",
+    "memory"
+   ],
+   "title": "SOUL compression: full vs staged",
+   "updated_at": "2026-12-13T05:07:40.000Z",
+   "verdict": "unresolved"
+  }
+ ],
+ "export_method": "artifact.invoke_action dissent listdissents",
+ "known_omissions": [
+  "audit log not exported"
+ ],
+ "sha256_records": "259cc830bc4b60a8295452e3a98e56f00dbbe254efbe71949b13cbd42c4ec2eb",
+ "source_stats": {
+  "scoreboard": {
+   "dayne_right": 2,
+   "gang_right": 0,
+   "unresolved": 1
+  },
+  "total": 3
+ }
+}
