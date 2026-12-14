@@ -1,0 +1,205 @@
+{
+ "exported_at": "2026-12-15 AEST",
+ "target_repo": "gemquota/central",
+ "repo_visibility": "PUBLIC (verified unauthenticated api.github.com 2026-12-15)",
+ "push_status": "NOT PUSHED - public repo, organ content includes private KB/interiority; awaiting Dayne decision (private repo / redacted subset / explicit public override)",
+ "source_code": "Not exposed via artifact actions; no clone/export-source tool exists. SPEC.md per organ is the recreation deliverable.",
+ "organs": {
+  "meta": {
+   "stats": {
+    "total_organs": 16,
+    "by_state": {
+     "degraded": 1,
+     "observed": 13,
+     "verified": 2
+    },
+    "unresolved_observations": 3
+   },
+   "actions": [
+    "getstats",
+    "listauditlog",
+    "listobservations",
+    "listorgans",
+    "logobservation",
+    "resolveobservation",
+    "upsertorgan"
+   ]
+  },
+  "interiority": {
+   "stats": {
+    "entries_total": 25,
+    "by_kind": {
+     "state": 20,
+     "curiosity": 2,
+     "self-question": 2,
+     "taste": 1
+    }
+   },
+   "actions": [
+    "deleteentry",
+    "getentry",
+    "getstats",
+    "listentries",
+    "searchentries",
+    "upsertentry"
+   ]
+  },
+  "lore": {
+   "stats": {
+    "total": 7,
+    "auditCount": 7
+   },
+   "actions": [
+    "getcanon",
+    "getstats",
+    "listauditlog",
+    "listcanon",
+    "retirecanon",
+    "searchcanon",
+    "upsertcanon"
+   ]
+  },
+  "curiosity": {
+   "stats": {
+    "total": 4,
+    "active": 4
+   },
+   "actions": [
+    "deletethread",
+    "getstats",
+    "getthread",
+    "listauditlog",
+    "listthreads",
+    "searchthreads",
+    "seedthreads",
+    "upsertthread"
+   ]
+  },
+  "dreaming": {
+   "stats": {
+    "total": 3,
+    "acted": 0
+   },
+   "actions": [
+    "deletedream",
+    "getdream",
+    "getstats",
+    "listauditlog",
+    "listdreams",
+    "searchdreams",
+    "upsertdream"
+   ]
+  },
+  "dissent": {
+   "stats": {
+    "total": 3,
+    "scoreboard": {
+     "gangRight": 0,
+     "dayneRight": 2,
+     "unresolved": 1
+    }
+   },
+   "actions": [
+    "deletedissent",
+    "getdissent",
+    "getstats",
+    "listauditlog",
+    "listdissents",
+    "searchdissents",
+    "upsertdissent"
+   ]
+  },
+  "heartbeat": {
+   "stats": {
+    "breaths": 50,
+    "acted": 38,
+    "silent": 10,
+    "notified": 2,
+    "arrhythmias_unresolved": 38,
+    "sleeps": 2,
+    "siestas": 1,
+    "reports": 1
+   },
+   "actions": [
+    "completesleep",
+    "evaluatepulse",
+    "generateweeklyreport",
+    "getauditlog",
+    "getconfig",
+    "getvitals",
+    "listarrhythmias",
+    "listbreaths",
+    "listdailyvitals",
+    "listreports",
+    "listsleeps",
+    "logarrhythmia",
+    "logbreath",
+    "logsleep",
+    "resolvearrhythmia",
+    "updateconfig",
+    "upsertdailyvitals"
+   ]
+  },
+  "vitals": {
+   "stats": {
+    "total": 54,
+    "byKind": {
+     "breath": 48,
+     "sleep": 2,
+     "siesta": 1,
+     "pulse-event": 1,
+     "pulse-hour": 1,
+     "system": 1
+    }
+   },
+   "actions": [
+    "deleteentry",
+    "getentry",
+    "getstats",
+    "importentries",
+    "listauditlog",
+    "listentries",
+    "logentry",
+    "searchentries"
+   ]
+  },
+  "gang-kb": {
+   "stats": {
+    "total": 398,
+    "namespaces": 14
+   },
+   "actions": [
+    "deleterecord",
+    "exportrecords",
+    "getrecord",
+    "getstats",
+    "importrecords",
+    "listauditlog",
+    "listrecords",
+    "searchrecords",
+    "upsertrecord"
+   ]
+  },
+  "research": {
+   "stats": {
+    "total": 4,
+    "active": 2,
+    "open": 2
+   },
+   "actions": [
+    "deletethread",
+    "getstats",
+    "getthread",
+    "listauditlog",
+    "listthreads",
+    "searchthreads",
+    "seedthreads",
+    "upsertthread"
+   ]
+  }
+ },
+ "screenshots": {
+  "lore": "inspect captured 390px+1440px clean, but capture PNGs not retained in accessible bundle (only evidence.json/inspection.json) - cannot copy into tree",
+  "others": "not captured; same mechanism, files not retrievable - main agent/browser capture needed if pics required as files"
+ }
+}

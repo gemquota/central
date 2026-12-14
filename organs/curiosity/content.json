@@ -1,0 +1,9 @@
+{
+ "slug": "curiosity",
+ "exported_at": "2026-12-15 AEST",
+ "stats": {
+  "total": 4,
+  "active": 4
+ },
+ "content_note": "Full record-level export not transcribed in this pass; counts verified live via getstats/getvitals. Gang-kb content.json is complete (398 records)."
+}

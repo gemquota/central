@@ -1,0 +1,16 @@
+{
+ "slug": "vitals",
+ "exported_at": "2026-12-15 AEST",
+ "stats": {
+  "total": 54,
+  "byKind": {
+   "breath": 48,
+   "sleep": 2,
+   "siesta": 1,
+   "pulse-event": 1,
+   "pulse-hour": 1,
+   "system": 1
+  }
+ },
+ "content_note": "Full record-level export not transcribed in this pass; counts verified live via getstats/getvitals. Gang-kb content.json is complete (398 records)."
+}

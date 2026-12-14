@@ -1,0 +1,14 @@
+{
+ "slug": "meta",
+ "exported_at": "2026-12-15 AEST",
+ "stats": {
+  "total_organs": 16,
+  "by_state": {
+   "degraded": 1,
+   "observed": 13,
+   "verified": 2
+  },
+  "unresolved_observations": 3
+ },
+ "content_note": "Full record-level export not transcribed in this pass; counts verified live via getstats/getvitals. Gang-kb content.json is complete (398 records)."
+}

@@ -1,0 +1,14 @@
+{
+ "slug": "interiority",
+ "exported_at": "2026-12-15 AEST",
+ "stats": {
+  "entries_total": 25,
+  "by_kind": {
+   "state": 20,
+   "curiosity": 2,
+   "self-question": 2,
+   "taste": 1
+  }
+ },
+ "content_note": "Full record-level export not transcribed in this pass; counts verified live via getstats/getvitals. Gang-kb content.json is complete (398 records)."
+}

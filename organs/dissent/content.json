@@ -1,0 +1,13 @@
+{
+ "slug": "dissent",
+ "exported_at": "2026-12-15 AEST",
+ "stats": {
+  "total": 3,
+  "scoreboard": {
+   "gangRight": 0,
+   "dayneRight": 2,
+   "unresolved": 1
+  }
+ },
+ "content_note": "Full record-level export not transcribed in this pass; counts verified live via getstats/getvitals. Gang-kb content.json is complete (398 records)."
+}

@@ -1,0 +1,15 @@
+{
+ "slug": "heartbeat",
+ "exported_at": "2026-12-15 AEST",
+ "stats": {
+  "breaths": 50,
+  "acted": 38,
+  "silent": 10,
+  "notified": 2,
+  "arrhythmias_unresolved": 38,
+  "sleeps": 2,
+  "siestas": 1,
+  "reports": 1
+ },
+ "content_note": "Full record-level export not transcribed in this pass; counts verified live via getstats/getvitals. Gang-kb content.json is complete (398 records)."
+}
