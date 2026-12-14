@@ -52,16 +52,24 @@ else{
      +`<pre>${esc(JSON.stringify(d,null,1))}</pre>`;return;}
   const card=r=>{
    if(r==null||typeof r!=='object')return `<div class="card"><div class="body">${esc(r)}</div></div>`;
-   const title=r.title||r.name||r.question||r.claim||r.key||r.slug||('#'+(r.id??''));
-   const badges=[r.status,r.state,r.kind,r.type,r.status_code,r.epistemic_status,r.lifecycle_status,r.namespace]
+   const when=r.triggeredAt||r.completedAt||r.at||r.date||r.startedAt||r.createdAt||r.updatedAt||'';
+   const title=r.title||r.name||r.question||r.claim||r.key||r.slug
+     ||(r.trigger?('Breath #'+r.id+' · '+r.trigger):null)
+     ||(r.kind?('#'+r.id+' · '+r.kind):null)
+     ||(r.date?('Daily '+r.date):null)
+     ||('#'+(r.id??'record'));
+   const badges=[r.status,r.state,r.kind,r.type,r.severity,r.status_code,r.epistemic_status,r.lifecycle_status,r.namespace]
      .filter(Boolean).map(b=>`<span class="badge">${esc(b)}</span>`).join('');
-   const body=r.body||r.notes||r.description||r.summary||r.finding||'';
-   const shown=new Set(['title','name','question','claim','key','slug','id','status','state','kind','type','status_code','epistemic_status','lifecycle_status','namespace','body','notes','description','summary','finding']);
+   const body=r.body||r.detail||r.notes||r.note||r.description||r.summary||r.verdict||r.finding||'';
+   const actions=Array.isArray(r.actionsTaken)&&r.actionsTaken.length
+     ?`<div class="body">Actions: ${r.actionsTaken.map(esc).join('; ')}</div>`:'';
+   const shown=new Set(['title','name','question','claim','key','slug','id','status','state','kind','type','severity','status_code','epistemic_status','lifecycle_status','namespace','body','detail','notes','note','description','summary','verdict','finding','actionsTaken','trigger']);
    const rest=Object.fromEntries(Object.entries(r).filter(([k])=>!shown.has(k)));
    return `<div class="card" data-s="${esc(JSON.stringify(r).toLowerCase())}">
      <div class="t">${esc(title)}${badges}</div>
      ${r.key&&r.key!==title?`<div class="k">${esc(r.key)}</div>`:''}
-     ${body?`<div class="body">${esc(body)}</div>`:''}
+     ${when?`<div class="k">${esc(when)}</div>`:''}
+     ${body?`<div class="body">${esc(body)}</div>`:''}${actions}
      ${Object.keys(rest).length?`<details><summary>all fields</summary><pre>${esc(JSON.stringify(rest,null,1))}</pre></details>`:''}
    </div>`;};
   out.innerHTML=(d.known_omissions&&JSON.stringify(d.known_omissions)!=='[]'
