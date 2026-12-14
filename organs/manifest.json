@@ -1,205 +1,188 @@
 {
- "exported_at": "2026-12-15 AEST",
- "target_repo": "gemquota/central",
- "repo_visibility": "PUBLIC (verified unauthenticated api.github.com 2026-12-15)",
- "push_status": "NOT PUSHED - public repo, organ content includes private KB/interiority; awaiting Dayne decision (private repo / redacted subset / explicit public override)",
- "source_code": "Not exposed via artifact actions; no clone/export-source tool exists. SPEC.md per organ is the recreation deliverable.",
- "organs": {
-  "meta": {
-   "stats": {
-    "total_organs": 16,
-    "by_state": {
-     "degraded": 1,
-     "observed": 13,
-     "verified": 2
-    },
-    "unresolved_observations": 3
-   },
-   "actions": [
-    "getstats",
-    "listauditlog",
-    "listobservations",
-    "listorgans",
-    "logobservation",
-    "resolveobservation",
-    "upsertorgan"
-   ]
+ "schema_version": 2,
+ "exported_at": "2026-12-14T19:08:50Z",
+ "export_contract": "Per-organ content.json: schema_version, exported_at, source_slug, record_count, records (full), export_method, known_omissions, sha256_records (SHA-256 of canonical JSON: sort_keys, ensure_ascii=False, separators=(',',':')). Multi-collection organs: records is object keyed by collection, record_count sums collections.",
+ "declared_components": 16,
+ "components": [
+  {
+   "name": "Heart",
+   "classification": "infrastructure",
+   "space_slug": "heartbeat",
+   "export_status": "partial",
+   "record_count": 98,
+   "sha256_records": "db35650062f1f933ba82baa9184a84b066059f9efa812fde9f28be9d93c806de",
+   "content_path": "heartbeat/content.json",
+   "note": "Harness/hooks/cron not a record store; heartbeat accounting exported"
   },
-  "interiority": {
-   "stats": {
-    "entries_total": 25,
-    "by_kind": {
-     "state": 20,
-     "curiosity": 2,
-     "self-question": 2,
-     "taste": 1
-    }
-   },
-   "actions": [
-    "deleteentry",
-    "getentry",
-    "getstats",
-    "listentries",
-    "searchentries",
-    "upsertentry"
-   ]
+  {
+   "name": "Memory",
+   "classification": "cognitive",
+   "space_slug": "gang-kb",
+   "export_status": "full",
+   "record_count": 401,
+   "sha256_records": "2bc5eb33185bd47b2c3011c74fc4ac19e1aa9c8730ac7a5a2c2c59492e04dac0",
+   "content_path": "gang-kb/content.json",
+   "note": ""
   },
-  "lore": {
-   "stats": {
-    "total": 7,
-    "auditCount": 7
-   },
-   "actions": [
-    "getcanon",
-    "getstats",
-    "listauditlog",
-    "listcanon",
-    "retirecanon",
-    "searchcanon",
-    "upsertcanon"
-   ]
+  {
+   "name": "Nervous system",
+   "classification": "infrastructure",
+   "space_slug": "console",
+   "export_status": "unavailable",
+   "record_count": null,
+   "sha256_records": null,
+   "content_path": null,
+   "note": "Console directives not exported in this task"
   },
-  "curiosity": {
-   "stats": {
-    "total": 4,
-    "active": 4
-   },
-   "actions": [
-    "deletethread",
-    "getstats",
-    "getthread",
-    "listauditlog",
-    "listthreads",
-    "searchthreads",
-    "seedthreads",
-    "upsertthread"
-   ]
+  {
+   "name": "Major sense organ",
+   "classification": "integration",
+   "space_slug": null,
+   "export_status": "not-a-space",
+   "record_count": null,
+   "sha256_records": null,
+   "content_path": null,
+   "note": "Browser"
   },
-  "dreaming": {
-   "stats": {
-    "total": 3,
-    "acted": 0
-   },
-   "actions": [
-    "deletedream",
-    "getdream",
-    "getstats",
-    "listauditlog",
-    "listdreams",
-    "searchdreams",
-    "upsertdream"
-   ]
+  {
+   "name": "Gut",
+   "classification": "infrastructure",
+   "space_slug": null,
+   "export_status": "not-a-space",
+   "record_count": null,
+   "sha256_records": null,
+   "content_path": null,
+   "note": "Underlying model; review recommends removal as separate component"
   },
-  "dissent": {
-   "stats": {
-    "total": 3,
-    "scoreboard": {
-     "gangRight": 0,
-     "dayneRight": 2,
-     "unresolved": 1
-    }
-   },
-   "actions": [
-    "deletedissent",
-    "getdissent",
-    "getstats",
-    "listauditlog",
-    "listdissents",
-    "searchdissents",
-    "upsertdissent"
-   ]
+  {
+   "name": "Immune system",
+   "classification": "infrastructure",
+   "space_slug": "dissent",
+   "export_status": "partial",
+   "record_count": 3,
+   "sha256_records": "259cc830bc4b60a8295452e3a98e56f00dbbe254efbe71949b13cbd42c4ec2eb",
+   "content_path": "dissent/content.json",
+   "note": "Dedupe function not a space; Dissent records full"
   },
-  "heartbeat": {
-   "stats": {
-    "breaths": 50,
-    "acted": 38,
-    "silent": 10,
-    "notified": 2,
-    "arrhythmias_unresolved": 38,
-    "sleeps": 2,
-    "siestas": 1,
-    "reports": 1
-   },
-   "actions": [
-    "completesleep",
-    "evaluatepulse",
-    "generateweeklyreport",
-    "getauditlog",
-    "getconfig",
-    "getvitals",
-    "listarrhythmias",
-    "listbreaths",
-    "listdailyvitals",
-    "listreports",
-    "listsleeps",
-    "logarrhythmia",
-    "logbreath",
-    "logsleep",
-    "resolvearrhythmia",
-    "updateconfig",
-    "upsertdailyvitals"
-   ]
+  {
+   "name": "Skin",
+   "classification": "presentation",
+   "space_slug": null,
+   "export_status": "not-a-space",
+   "record_count": null,
+   "sha256_records": null,
+   "content_path": null,
+   "note": "Avatar/weather"
   },
-  "vitals": {
-   "stats": {
-    "total": 54,
-    "byKind": {
-     "breath": 48,
-     "sleep": 2,
-     "siesta": 1,
-     "pulse-event": 1,
-     "pulse-hour": 1,
-     "system": 1
-    }
-   },
-   "actions": [
-    "deleteentry",
-    "getentry",
-    "getstats",
-    "importentries",
-    "listauditlog",
-    "listentries",
-    "logentry",
-    "searchentries"
-   ]
+  {
+   "name": "Extensions",
+   "classification": "integration",
+   "space_slug": null,
+   "export_status": "not-a-space",
+   "record_count": null,
+   "sha256_records": null,
+   "content_path": null,
+   "note": "Central/Trio bus"
   },
-  "gang-kb": {
-   "stats": {
-    "total": 398,
-    "namespaces": 14
-   },
-   "actions": [
-    "deleterecord",
-    "exportrecords",
-    "getrecord",
-    "getstats",
-    "importrecords",
-    "listauditlog",
-    "listrecords",
-    "searchrecords",
-    "upsertrecord"
-   ]
+  {
+   "name": "Interiority",
+   "classification": "experimental",
+   "space_slug": "interiority",
+   "export_status": "full",
+   "record_count": 25,
+   "sha256_records": "76b6d189040a385ad8b482f2fa38e4c7ab825716f688ec9423470193852b3e79",
+   "content_path": "interiority/content.json",
+   "note": "Falsification deadline 2026-12-27"
   },
-  "research": {
-   "stats": {
-    "total": 4,
-    "active": 2,
-    "open": 2
-   },
-   "actions": [
-    "deletethread",
-    "getstats",
-    "getthread",
-    "listauditlog",
-    "listthreads",
-    "searchthreads",
-    "seedthreads",
-    "upsertthread"
-   ]
+  {
+   "name": "Lore",
+   "classification": "experimental",
+   "space_slug": "lore",
+   "export_status": "full",
+   "record_count": 7,
+   "sha256_records": "323dcf0aad613a03fb96d99ca6b30cb079dbd568c6ff9b08ef6295a6077c77f6",
+   "content_path": "lore/content.json",
+   "note": "Review recommends merge into identity docs"
+  },
+  {
+   "name": "Curiosity",
+   "classification": "cognitive",
+   "space_slug": "curiosity",
+   "export_status": "full",
+   "record_count": 4,
+   "sha256_records": "67175b8fd7d6740243c51cbd58579bb81d9d8abb3c2d59cefbf19d70acf5e7f6",
+   "content_path": "curiosity/content.json",
+   "note": ""
+  },
+  {
+   "name": "Dreaming",
+   "classification": "experimental",
+   "space_slug": "dreaming",
+   "export_status": "full",
+   "record_count": 3,
+   "sha256_records": "0df4cf68fdb7bc0c4c059d89ace04000365b793e8c57d615cc7fcfc58742eba4",
+   "content_path": "dreaming/content.json",
+   "note": "No autonomous execution without explicit approval"
+  },
+  {
+   "name": "Dissent",
+   "classification": "cognitive",
+   "space_slug": "dissent",
+   "export_status": "full",
+   "record_count": 3,
+   "sha256_records": "259cc830bc4b60a8295452e3a98e56f00dbbe254efbe71949b13cbd42c4ec2eb",
+   "content_path": "dissent/content.json",
+   "note": ""
+  },
+  {
+   "name": "Heartbeat",
+   "classification": "infrastructure",
+   "space_slug": "heartbeat",
+   "export_status": "full",
+   "record_count": 98,
+   "sha256_records": "db35650062f1f933ba82baa9184a84b066059f9efa812fde9f28be9d93c806de",
+   "content_path": "heartbeat/content.json",
+   "note": "98 = 51 breaths+39 arrhythmias+3 daily+3 sleeps+1 report+1 config"
+  },
+  {
+   "name": "Vitals",
+   "classification": "infrastructure",
+   "space_slug": "vitals",
+   "export_status": "full",
+   "record_count": 55,
+   "sha256_records": "ecd2d725a4faa67f0a5d3149b37fe2de583b33a0425f754a6deb609450f04f59",
+   "content_path": "vitals/content.json",
+   "note": "Raw pulse JSONL excluded"
+  },
+  {
+   "name": "Meta",
+   "classification": "infrastructure",
+   "space_slug": "meta",
+   "export_status": "full",
+   "record_count": 29,
+   "sha256_records": "9ff750a32454a5d9b57cf1d31e719e37f6effea8e48304dc226fbe78821a85a9",
+   "content_path": "meta/content.json",
+   "note": "29 = 16 organs+3 observations+10 snapshots+0 intents"
   }
- },
- "screenshots": {
-  "lore": "inspect captured 390px+1440px clean, but capture PNGs not retained in accessible bundle (only evidence.json/inspection.json) - cannot copy into tree",
-  "others": "not captured; same mechanism, files not retrievable - main agent/browser capture needed if pics required as files"
- }
+ ],
+ "additional_exports": [
+  {
+   "name": "Research",
+   "classification": "principal-workspace",
+   "space_slug": "research",
+   "export_status": "full",
+   "record_count": 4,
+   "sha256_records": "290b56f966917c05d096e28d56b37eadc951269c1d87e0a512f251f2e9276a94",
+   "content_path": "research/content.json",
+   "note": "Principal/project workspace, not counted in the 16 registry components"
+  }
+ ],
+ "known_omissions_global": [
+  "audit logs not exported for any space",
+  "Console directive records not exported",
+  "raw pulse JSONL (~/workspace/kb/pulse-log.jsonl) not included",
+  "core files (SOUL/IDENTITY/MEMORY/HEARTBEAT) not included",
+  "Meta snapshots stale captures 2026-12-14T18:32:19Z"
+ ],
+ "publication_governance": "See README.md. NOT pushed to GitHub in this export."
 }
