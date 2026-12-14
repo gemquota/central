@@ -18,6 +18,11 @@ a{color:var(--cyan)}h1{font-size:20px;margin:4px 0}h2{font-size:15px;color:var(-
 details{margin-top:8px}summary{color:var(--muted);cursor:pointer;font-size:12px}
 pre{white-space:pre-wrap;word-break:break-word;font-size:12px;color:var(--muted)}
 input{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--text);margin:10px 0}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin:12px 0}
+.chart{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px}
+.chart h3{margin:0 0 8px;font-size:13px;color:var(--cyan)}
+.chart svg{width:100%;height:auto;display:block}
+.chart text{fill:var(--text);font-size:11px}.chart .val{fill:var(--mint);font-weight:600}
 .err{color:var(--red)}.note{color:var(--amber)}
 </style></head><body><main>
 <a href="./index.html">← organs</a>
@@ -25,6 +30,7 @@ input{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);back
 <div class="meta" id="meta"></div>
 <div class="chips" id="chips"></div>
 <input id="q" type="search" placeholder="Filter records…" aria-label="Filter records">
+<div class="charts" id="charts"></div>
 <div id="out"></div>
 <script>
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -50,6 +56,50 @@ else{
    out.innerHTML='<p class="note">Stats-only export — no record-level content in this file.</p>'
      +(d.known_omissions?`<p class="meta">Omissions: ${esc(JSON.stringify(d.known_omissions))}</p>`:'')
      +`<pre>${esc(JSON.stringify(d,null,1))}</pre>`;return;}
+  // --- charts (inline SVG, no deps) ---
+  const countBy=(recs,fn)=>{const m=new Map();(recs||[]).forEach(r=>{const k=fn(r);if(k!=null&&k!=='')m.set(String(k),(m.get(String(k))||0)+1);});
+    return [...m.entries()].sort((a,b)=>b[1]-a[1]);};
+  const barChart=(title,entries)=>{
+    entries=entries.filter(([,v])=>typeof v==='number'&&isFinite(v)).slice(0,14);
+    if(!entries.length)return '';
+    const max=Math.max(...entries.map(([,v])=>v),1),rowH=22,W=340,labelW=118,valW=44;
+    const rows=entries.map(([k,v],i)=>{
+      const y=i*rowH,w=Math.max(2,(W-labelW-valW)*v/max);
+      const label=k.length>18?k.slice(0,17)+'…':k;
+      return `<text x="0" y="${y+14}">${esc(label)}</text><rect x="${labelW}" y="${y+3}" width="${w}" height="13" rx="3" fill="#2fbf8f" opacity="0.85"/><text class="val" x="${labelW+w+5}" y="${y+14}">${esc(v)}</text>`;}).join('');
+    return `<div class="chart"><h3>${esc(title)}</h3><svg viewBox="0 0 ${W} ${entries.length*rowH+4}" role="img" aria-label="${esc(title)}">${rows}</svg></div>`;};
+  const G=Object.fromEntries(groups), flat=groups.flatMap(([,r])=>r);
+  const day=r=>(r.triggeredAt||r.completedAt||r.at||r.createdAt||'').slice(0,10);
+  let chartHtml='';
+  if(org==='heartbeat'){
+    chartHtml+=barChart('Breaths by day',countBy(G.breaths,day).sort());
+    chartHtml+=barChart('Breaths by outcome',countBy(G.breaths,r=>r.status));
+    chartHtml+=barChart('Breaths by trigger',countBy(G.breaths,r=>r.trigger));
+    chartHtml+=barChart('Arrhythmias by kind',countBy(G.arrhythmias,r=>r.kind));
+    chartHtml+=barChart('Arrhythmias resolved vs open',countBy(G.arrhythmias,r=>r.resolvedAt?'resolved':'open'));
+    chartHtml+=barChart('Daily pulses',(G.daily_vitals||[]).map(r=>[r.date,r.pulses]).sort());
+    chartHtml+=barChart('Silence ratio % by day',(G.daily_vitals||[]).map(r=>[r.date,Math.round((r.silenceRatio||0)*100)]).sort());
+  }else if(org==='gang-kb'){
+    chartHtml+=barChart('Records by namespace',countBy(flat,r=>r.namespace));
+    chartHtml+=barChart('Records by type',countBy(flat,r=>r.type));
+    chartHtml+=barChart('Records by status',countBy(flat,r=>r.status_code));
+    chartHtml+=barChart('Epistemic status',countBy(flat,r=>r.epistemic_status));
+  }else if(org==='meta'){
+    chartHtml+=barChart('Components by state',countBy(G.organs,r=>r.state));
+    const cls={'Memory':'cognitive','Curiosity':'cognitive','Dissent':'cognitive','Interiority':'cognitive-experimental','Dreaming':'cognitive-experimental','Meta':'infrastructure','Heartbeat':'infrastructure','Nervous system':'infrastructure','Heart':'infrastructure','Heart (harness)':'infrastructure','Major sense organ':'integration','Extensions':'integration','Skin':'integration'};
+    chartHtml+=barChart('Components by classification',countBy(G.organs,r=>(String(r.role||'').match(/^\[([^\]]+)\]/)||[])[1]||cls[r.name]||'retired/merged'));
+    chartHtml+=barChart('Observations by status',countBy(G.observations,r=>r.status||(r.resolved_at?'resolved':'open')));
+  }else if(org==='dissent'){
+    chartHtml+=barChart('Cases by verdict',countBy(flat,r=>r.verdict||r.status||'unresolved'));
+    chartHtml+=barChart('Cases by status',countBy(flat,r=>r.status));
+  }else{
+    chartHtml+=barChart('Records by status',countBy(flat,r=>r.status||r.state));
+    chartHtml+=barChart('Records by kind',countBy(flat,r=>r.kind||r.type));
+    chartHtml+=barChart('Records by day',countBy(flat,day).sort());
+  }
+  const numStats=Object.entries(stats).filter(([,v])=>typeof v==='number');
+  if(numStats.length>1)chartHtml+=barChart('Export stats',numStats);
+  document.getElementById('charts').innerHTML=chartHtml;
   const card=r=>{
    if(r==null||typeof r!=='object')return `<div class="card"><div class="body">${esc(r)}</div></div>`;
    const when=r.triggeredAt||r.completedAt||r.at||r.date||r.startedAt||r.createdAt||r.updatedAt||'';
