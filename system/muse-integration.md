@@ -220,3 +220,90 @@ The `sender`, `agent_id`, and display-name fields are not credentials. GitHub re
 7. Harness² adapter and isolated experiments.
 
 No production deployment is implied by completion of the design contract.
+
+
+## 12. Multi-agent collaboration and adversarial review
+
+Multi-agent collaboration is a first-class capability across Muse, Central and Trio, not a UI-only feature. The system must support independent model providers, specialist agents, human participants and deterministic tools under a common review protocol.
+
+### Provider and participant model
+
+- Muse owns agent execution, task scheduling and runtime identity.
+- A provider adapter invokes each external model using that provider's own API, credentials, model identifier and request/response contract.
+- ChatGPT/OpenAI and Gemini/Google are separate provider integrations. Do not represent one provider's output as another provider's review, and do not silently substitute one model when a provider is unavailable.
+- Provider/model/version, adapter version, policy profile, request timestamp and response reference are recorded for each review.
+- Credentials are held by the runtime secret manager and never stored in Central documents, prompts, logs or event payloads.
+- Trio presents participants and review threads; it does not become the authority for execution or review provenance.
+
+### Review protocol
+
+A review run has a stable review ID and binds to an immutable subject snapshot: commit/tree hash, task version, evidence set, document revision or conversation message range. It records reviewer principal, provider, model and role; subject reference and content hash; review rubric and version; findings with severity, category, evidence/location and confidence; verdict (approve, request_changes, inconclusive, abstain, or provider_error); limitations and conflicts of interest; timestamps and source response reference.
+
+A review verdict applies only to the exact subject snapshot. Any material change invalidates approval and requires a new review or an explicit scoped re-review.
+
+### Adversarial review modes
+
+1. Independent first-pass reviews, where reviewers do not see one another's conclusions before submitting.
+2. Red-team challenge: attempt to falsify assumptions, find counterexamples and identify abuse paths.
+3. Blue-team response: answer each concrete finding with evidence or a tracked remediation.
+4. Cross-examination: reviewers critique the reasoning and evidence of other reviewers, not merely their conclusions.
+5. Regression review: compare the proposed change against stated invariants, prior failures and test evidence.
+6. Synthesis: produce a finding-by-finding disposition while preserving unresolved disagreements and minority objections.
+
+Do not prompt all reviewers with the same leading conclusion and call the resulting agreement independent consensus. Keep first-pass outputs sealed until submission where practical.
+
+### Independence and verification
+
+- The executor cannot be the sole verifier of its own work.
+- A reviewer must be a distinct principal from the executor. For high-impact changes, require a different provider or an explicitly independent human reviewer; two agents sharing the same underlying model/provider do not count as provider diversity.
+- Provider diversity is a signal, not proof of correctness. Reviewers can share blind spots, and model outputs are not evidence by themselves.
+- Verification must reference reproducible tests, source evidence, runtime observations or human approval appropriate to the task.
+- Conflicting findings produce inconclusive status or escalation, not an averaged approval.
+- No automatic merge, deployment, credential grant or irreversible action may be authorized solely by model consensus.
+
+### Collaboration events
+
+Initial event types:
+- collaboration.review.requested
+- collaboration.review.started
+- collaboration.review.submitted
+- collaboration.finding.raised
+- collaboration.finding.disputed
+- collaboration.finding.resolved
+- collaboration.review.synthesized
+- collaboration.approval.requested
+- collaboration.approval.granted
+- collaboration.approval.rejected
+
+Events carry references and bounded metadata, not raw secrets or unrestricted prompt transcripts. Full review artefacts are stored according to access and retention policy, with hashes and provenance in the event.
+
+### Data-sharing and safety controls
+
+- Each provider has an explicit data-sharing policy and allowlist for subject classes and fields.
+- Redact secrets, personal data and unrelated conversation context before external review.
+- Require explicit policy/approval for sending private user conversations, credentials, proprietary source or sensitive records to an external provider.
+- Record what data class was sent, to which provider/model, under which policy and by whose authorization.
+- Support local-only review when external sharing is disallowed or a provider is unavailable.
+- Treat all model output as untrusted input. Model-generated tool calls and suggested patches require normal authorization, validation and review.
+- Rate-limit, budget-limit and bound retries; provider failure must not silently bypass mandatory review gates.
+
+### Trio collaboration experience
+
+Trio should expose a shared task/review room with human and agent participants; parallel review status and provider identity; immutable subject snapshot and linked evidence; findings grouped by severity and location; rebuttal threads linked to findings; explicit unresolved disagreement and abstention states; a synthesized disposition with traceable reviewer contributions; and human approval controls for gated actions.
+
+Conversation messages and review records remain distinct resource types. A casual chat reply is not a formal review, and a formal review must not be inferred from a thumbs-up or conversational agreement.
+
+### Acceptance tests
+
+| Test | Required result |
+|---|---|
+| Provider identity | ChatGPT and Gemini calls are independently authenticated and attributed |
+| Provider failure | Unavailable provider is recorded; no silent substitution |
+| First-pass independence | Reviewers submit before seeing peer conclusions |
+| Snapshot binding | Review against changed content is stale/invalid |
+| Executor separation | Executor cannot satisfy independent verification alone |
+| Conflict handling | Conflicting material findings block automatic approval |
+| Evidence requirement | Model assertion without supporting evidence is not verification |
+| Data policy | Disallowed content is redacted or blocked before provider transmission |
+| Auditability | Provider, model, rubric, subject hash and verdict are recoverable |
+| Human gate | Model consensus cannot alone authorize merge/deploy/irreversible actions |
