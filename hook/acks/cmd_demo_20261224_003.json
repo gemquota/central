@@ -1,0 +1,40 @@
+{
+  "commandId": "cmd_demo_20261224_003",
+  "status": "COMPLETED",
+  "error": "",
+  "evidence": {
+    "pong": true,
+    "revision": 1,
+    "at": "2026-12-23T18:25:31.233Z",
+    "eventId": "c8b3d6fd-26be-4b16-8278-54d7825f0e9c"
+  },
+  "resultingRevision": 1,
+  "correlationId": "hook-wake-test-20261224",
+  "idempotencyKey": "demo-client:cmd_demo_20261224_003",
+  "origin": "demo-client",
+  "identity": "gemquota",
+  "operation": "health.ping",
+  "wake": "hook muse-integration-inbox fired on commit 8704826; worker blocked at Space owner gate, main agent executed",
+  "history": [
+    {
+      "at": "2026-12-23T18:25:31.100Z",
+      "status": "QUEUED",
+      "note": "received from mailbox inbox"
+    },
+    {
+      "at": "2026-12-23T18:25:31.153Z",
+      "status": "ACCEPTED",
+      "note": "validated: origin, operation, expiry, revision"
+    },
+    {
+      "at": "2026-12-23T18:25:31.179Z",
+      "status": "RUNNING",
+      "note": "executing health.ping"
+    },
+    {
+      "at": "2026-12-23T18:25:31.233Z",
+      "status": "COMPLETED",
+      "note": "pong"
+    }
+  ]
+}

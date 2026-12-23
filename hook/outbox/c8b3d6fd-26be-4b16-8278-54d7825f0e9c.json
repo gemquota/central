@@ -1,0 +1,13 @@
+{
+  "eventId": "c8b3d6fd-26be-4b16-8278-54d7825f0e9c",
+  "seq": 4,
+  "spaceId": "muse",
+  "entity": "health",
+  "operation": "health.pong",
+  "revision": 1,
+  "timestamp": "2026-12-23T18:25:31.205Z",
+  "correlationId": "hook-wake-test-20261224",
+  "payload": {
+    "note": ""
+  }
+}

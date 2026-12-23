@@ -1,6 +1,6 @@
 {
   "spaceId": "muse",
-  "status": "ROUND_TRIP_VERIFIED_SIMULATED_CLIENT",
+  "status": "HOOK_WAKE_VERIFIED_WORKER_GATE_BLOCKED",
   "mailbox": {
     "repo": "gemquota/central",
     "branch": "main",
@@ -8,17 +8,17 @@
   },
   "revision": 1,
   "records": 1,
-  "events": 2,
-  "latestEventSeq": 2,
+  "events": 4,
+  "latestEventSeq": 4,
   "queue": {
     "queued": 0,
     "accepted": 0,
     "running": 0,
     "blocked": 0,
-    "completed": 1,
+    "completed": 2,
     "failed": 1,
     "expired": 0
   },
-  "lastCommandAt": "2026-12-23T18:10:42.047Z",
-  "note": "Demo client simulated via Muse GitHub connector as gemquota; a real external app needs its own scoped credential. Poll schedule muse-integration-poll-30m; no webhook exists."
+  "lastCommandAt": "2026-12-23T18:25:31.100Z",
+  "note": "Atom hook fired on integration command commit; hook worker blocked at Space owner gate, main agent executed cmd_demo_20261224_003. Gate fix owed for unattended processing."
 }
