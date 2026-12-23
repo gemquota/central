@@ -1,15 +1,15 @@
 {
   "spaceId": "muse",
   "revision": 1,
-  "exportedAt": "2026-12-23T18:10:43.930Z",
+  "exportedAt": "2026-12-23T19:39:18.162Z",
   "hubCounts": null,
   "records": [
     {
       "recordId": "demo-hello",
       "revision": 1,
       "data": {
-        "message": "round-trip demo",
-        "from": "simulated external client via GitHub connector"
+        "from": "simulated external client via GitHub connector",
+        "message": "round-trip demo"
       },
       "updatedBy": "demo-client/gemquota",
       "createdAt": "2026-12-23T18:10:42.106Z",

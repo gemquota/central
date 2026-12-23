@@ -1,0 +1,13 @@
+{
+  "eventId": "16fb8bcd-1ce7-4b59-afff-50d783c11dfa",
+  "seq": 5,
+  "spaceId": "muse",
+  "entity": "health",
+  "operation": "health.pong",
+  "revision": 1,
+  "timestamp": "2026-12-23T19:37:01.471Z",
+  "correlationId": "gate-fix-retest-20261224",
+  "payload": {
+    "note": ""
+  }
+}

@@ -1,0 +1,39 @@
+{
+  "commandId": "cmd_demo_20261224_004",
+  "status": "COMPLETED",
+  "error": "",
+  "evidence": {
+    "pong": true,
+    "revision": 1,
+    "at": "2026-12-23T19:37:01.521Z",
+    "eventId": "16fb8bcd-1ce7-4b59-afff-50d783c11dfa"
+  },
+  "resultingRevision": 1,
+  "correlationId": "gate-fix-retest-20261224",
+  "idempotencyKey": "demo-client:cmd_demo_20261224_004",
+  "origin": "demo-client",
+  "identity": "gemquota",
+  "operation": "health.ping",
+  "history": [
+    {
+      "at": "2026-12-23T19:37:01.323Z",
+      "status": "QUEUED",
+      "note": "received from mailbox inbox"
+    },
+    {
+      "at": "2026-12-23T19:37:01.393Z",
+      "status": "ACCEPTED",
+      "note": "validated: origin, operation, expiry, revision"
+    },
+    {
+      "at": "2026-12-23T19:37:01.430Z",
+      "status": "RUNNING",
+      "note": "executing health.ping"
+    },
+    {
+      "at": "2026-12-23T19:37:01.521Z",
+      "status": "COMPLETED",
+      "note": "pong"
+    }
+  ]
+}
