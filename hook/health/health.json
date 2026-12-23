@@ -19,9 +19,9 @@
     "failed": 1,
     "expired": 0
   },
-  "unpublishedAcks": 1,
-  "unpublishedEvents": 1,
+  "unpublishedAcks": 0,
+  "unpublishedEvents": 0,
   "lastCommandAt": "2026-12-23T19:37:01.323Z",
-  "lastPollAt": "2026-12-23T18:26:21.764Z",
-  "note": "Scheduled integration poll executed cmd_demo_20261224_004 COMPLETED revision 1; ack/event/snapshot/health published in this commit."
+  "lastPollAt": "2026-12-23T20:05:33.170Z",
+  "note": "Scheduled integration poll: inbox 2 envelopes, both already acked, no unpublished acks/events; snapshot-1 and health republished."
 }
