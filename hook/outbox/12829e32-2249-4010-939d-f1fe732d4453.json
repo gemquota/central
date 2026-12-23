@@ -1,0 +1,18 @@
+{
+  "eventId": "12829e32-2249-4010-939d-f1fe732d4453",
+  "seq": 2,
+  "spaceId": "muse",
+  "entity": "record:demo-hello",
+  "operation": "record.upserted",
+  "revision": 1,
+  "timestamp": "2026-12-23T18:10:42.121Z",
+  "correlationId": "demo-round-trip-20261224",
+  "payload": {
+    "recordId": "demo-hello",
+    "created": true,
+    "data": {
+      "message": "round-trip demo",
+      "from": "simulated external client via GitHub connector"
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "spaceId": "muse",
+  "revision": 1,
+  "exportedAt": "2026-12-23T18:10:43.930Z",
+  "hubCounts": null,
+  "records": [
+    {
+      "recordId": "demo-hello",
+      "revision": 1,
+      "data": {
+        "message": "round-trip demo",
+        "from": "simulated external client via GitHub connector"
+      },
+      "updatedBy": "demo-client/gemquota",
+      "createdAt": "2026-12-23T18:10:42.106Z",
+      "updatedAt": "2026-12-23T18:10:42.106Z"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "eventId": "9a49c4d9-e610-476b-97c8-5899a4236136",
+  "seq": 1,
+  "spaceId": "muse",
+  "entity": "integration",
+  "operation": "integration.configured",
+  "revision": 0,
+  "timestamp": "2026-12-23T18:09:26.856Z",
+  "correlationId": "",
+  "payload": {
+    "enabled": true,
+    "mailboxRepo": "gemquota/central",
+    "origins": [
+      "demo-client"
+    ],
+    "includeHubCounts": false
+  }
+}

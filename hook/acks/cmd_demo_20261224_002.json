@@ -1,0 +1,40 @@
+{
+  "commandId": "cmd_demo_20261224_002",
+  "status": "COMPLETED",
+  "error": "",
+  "evidence": {
+    "recordId": "demo-hello",
+    "created": true,
+    "revision": 1,
+    "eventId": "12829e32-2249-4010-939d-f1fe732d4453"
+  },
+  "resultingRevision": 1,
+  "correlationId": "demo-round-trip-20261224",
+  "idempotencyKey": "demo-client:cmd_demo_20261224_002",
+  "origin": "demo-client",
+  "identity": "gemquota",
+  "operation": "record.upsert",
+  "duplicateReplay": "second delivery returned duplicate:true, status COMPLETED, not re-executed",
+  "history": [
+    {
+      "at": "2026-12-23T18:10:42.047Z",
+      "status": "QUEUED",
+      "note": "received from mailbox inbox"
+    },
+    {
+      "at": "2026-12-23T18:10:42.068Z",
+      "status": "ACCEPTED",
+      "note": "validated: origin, operation, expiry, revision"
+    },
+    {
+      "at": "2026-12-23T18:10:42.080Z",
+      "status": "RUNNING",
+      "note": "executing record.upsert"
+    },
+    {
+      "at": "2026-12-23T18:10:42.133Z",
+      "status": "COMPLETED",
+      "note": "record upserted"
+    }
+  ]
+}

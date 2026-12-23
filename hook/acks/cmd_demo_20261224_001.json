@@ -1,0 +1,33 @@
+{
+  "commandId": "cmd_demo_20261224_001",
+  "status": "FAILED",
+  "error": "invalid_payload: recordId must match [A-Za-z0-9][A-Za-z0-9._:-]{0,127}",
+  "evidence": "",
+  "resultingRevision": 0,
+  "idempotencyKey": "demo-client:cmd_demo_20261224_001",
+  "origin": "demo-client",
+  "identity": "gemquota",
+  "operation": "record.upsert",
+  "history": [
+    {
+      "at": "2026-12-23T18:09:53.293Z",
+      "status": "QUEUED",
+      "note": "received from mailbox inbox"
+    },
+    {
+      "at": "2026-12-23T18:09:54.532Z",
+      "status": "ACCEPTED",
+      "note": "validated: origin, operation, expiry, revision"
+    },
+    {
+      "at": "2026-12-23T18:09:54.549Z",
+      "status": "RUNNING",
+      "note": "executing record.upsert"
+    },
+    {
+      "at": "2026-12-23T18:09:54.561Z",
+      "status": "FAILED",
+      "note": "rejected: bad recordId"
+    }
+  ]
+}
