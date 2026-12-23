@@ -1,19 +1,16 @@
 {
-  "spaceId": "muse",
-  "revision": 1,
-  "exportedAt": "2026-12-23T22:08:28.797Z",
+  "exportedAt": "2026-12-23T22:38:42.005Z",
   "hubCounts": null,
   "records": [
     {
+      "createdAt": "2026-12-23T18:10:42.106Z",
+      "dataJson": "{\"from\":\"simulated external client via GitHub connector\",\"message\":\"round-trip demo\"}",
       "recordId": "demo-hello",
       "revision": 1,
-      "data": {
-        "from": "simulated external client via GitHub connector",
-        "message": "round-trip demo"
-      },
-      "updatedBy": "demo-client/gemquota",
-      "createdAt": "2026-12-23T18:10:42.106Z",
-      "updatedAt": "2026-12-23T18:10:42.106Z"
+      "updatedAt": "2026-12-23T18:10:42.106Z",
+      "updatedBy": "demo-client/gemquota"
     }
-  ]
+  ],
+  "revision": 1,
+  "spaceId": "muse"
 }

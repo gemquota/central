@@ -1,27 +1,43 @@
 {
-  "spaceId": "muse",
-  "connectivity": "last_poll_ok",
-  "mailbox": {
-    "repo": "gemquota/central",
-    "branch": "main",
-    "path": "hook"
+  "config": {
+    "allowedOrigins": [
+      {
+        "identity": "gemquota",
+        "operations": [
+          "record.upsert",
+          "record.delete",
+          "snapshot.request",
+          "health.ping"
+        ],
+        "origin": "demo-client"
+      }
+    ],
+    "enabled": true,
+    "includeHubCounts": false,
+    "mailboxBranch": "main",
+    "mailboxPathPrefix": "hook",
+    "mailboxRepo": "gemquota/central",
+    "updatedAt": "2026-12-23T18:14:21.497Z"
   },
-  "revision": 1,
-  "records": 1,
+  "connectivity": "last_poll_ok",
   "events": 5,
+  "lastCommandAt": "2026-12-23T19:37:01.323Z",
+  "lastPollAt": "2026-12-23T22:09:11.877Z",
+  "lastPollOutcome": "ok: Inbox 2 envelopes (cmd_demo_20261224_003, _004), both already acked in hook/acks/; no new commands. No unpublished acks/events. Snapshot hook/snapshots/snapshot-1.json (revision 1) and hook/health/health.json published to gemquota/central main commit daf91fdb6730e16aa95e6c1d634cf6b7dccac3f4, health read back verified. (inbox seen 2)",
+  "lastSyncAt": "2026-12-23T22:09:11.877Z",
   "latestEventSeq": 5,
+  "note": "No public webhook or external Space-action ingress exists; transport is agent-mediated via the GitHub mailbox (hook-woken worker, 30m scheduled poll fallback). Connectivity is only claimed after a poll reports success.",
   "queue": {
-    "queued": 0,
     "accepted": 0,
-    "running": 0,
     "blocked": 0,
     "completed": 3,
+    "expired": 0,
     "failed": 1,
-    "expired": 0
+    "queued": 0,
+    "running": 0
   },
+  "records": 1,
+  "revision": 1,
   "unpublishedAcks": 0,
-  "unpublishedEvents": 0,
-  "lastCommandAt": "2026-12-23T19:37:01.323Z",
-  "lastPollAt": "2026-12-23T22:08:13.598Z",
-  "note": "Scheduled integration poll: inbox 2 envelopes, both already acked, no unpublished acks/events; snapshot-1 and health republished."
+  "unpublishedEvents": 0
 }
