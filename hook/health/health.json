@@ -22,6 +22,6 @@
   "unpublishedAcks": 0,
   "unpublishedEvents": 0,
   "lastCommandAt": "2026-12-23T19:37:01.323Z",
-  "lastPollAt": "2026-12-23T20:18:19.110Z",
+  "lastPollAt": "2026-12-23T22:08:13.598Z",
   "note": "Scheduled integration poll: inbox 2 envelopes, both already acked, no unpublished acks/events; snapshot-1 and health republished."
 }
