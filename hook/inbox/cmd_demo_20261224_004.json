@@ -1,0 +1,12 @@
+{
+  "commandId": "cmd_demo_20261224_004",
+  "idempotencyKey": "demo-client:cmd_demo_20261224_004",
+  "origin": "demo-client",
+  "identity": "gemquota",
+  "operation": "health.ping",
+  "payload": {},
+  "expectedRevision": null,
+  "correlationId": "gate-fix-retest-20261224",
+  "createdAt": "2026-12-23T19:28:00Z",
+  "expiresAt": "2026-12-23T21:28:00Z"
+}
