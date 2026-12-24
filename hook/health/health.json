@@ -22,9 +22,9 @@
   "connectivity": "last_poll_ok",
   "events": 5,
   "lastCommandAt": "2026-12-23T19:37:01.323Z",
-  "lastPollAt": "2026-12-24T00:41:39.427Z",
-  "lastPollOutcome": "ok: Inbox 2 envelopes (cmd_demo_20261224_003, _004), both already acked in hook/acks/; no new commands. No unpublished acks/events. Snapshot hook/snapshots/snapshot-1.json (revision 1) and hook/health/health.json published to gemquota/central main commit 22b3f11c1bda05839c55e38e222b16092ece52f5, health read back verified. (inbox seen 2)",
-  "lastSyncAt": "2026-12-24T00:41:39.427Z",
+  "lastPollAt": "2026-12-24T01:26:30.168Z",
+  "lastPollOutcome": "ok: Inbox 2 envelopes (cmd_demo_20261224_003, _004), both already acked in hook/acks/; no new commands. No unpublished acks/events. Snapshot hook/snapshots/snapshot-1.json (revision 1, commit 0d9b21ac45fb02810956e2c4189b6044f7c421a3) and hook/health/health.json (commit 54e13b959ccb0f9ffda033c75c5159fd0c492386) published to gemquota/central main, health read back verified. (inbox seen 2)",
+  "lastSyncAt": "2026-12-24T01:26:30.168Z",
   "latestEventSeq": 5,
   "note": "No public webhook or external Space-action ingress exists; transport is agent-mediated via the GitHub mailbox (hook-woken worker, 30m scheduled poll fallback). Connectivity is only claimed after a poll reports success.",
   "queue": {
