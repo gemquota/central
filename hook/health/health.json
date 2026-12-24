@@ -16,7 +16,7 @@
   "lastPollOutcome": "",
   "lastSyncAt": null,
   "latestEventSeq": 5,
-  "note": "Reduced-detail health for unattended callers: counts, queue, poll outcome and allowlist identities are owner-only. Unattended authority is mailbox-bound — only commands already committed in the inbox, byte-identical by hash, can be triggered.",
+  "note": "Reduced-detail health for unattended callers: counts, queue, poll outcome and allowlist identities are owner-only. Unattended authority is mailbox-bound \u2014 only commands already committed in the inbox, byte-identical by hash, can be triggered.",
   "queue": {
     "accepted": 0,
     "blocked": 0,
