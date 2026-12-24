@@ -1,1 +1,37 @@
-{"connectivity":"last_poll_ok","revision":1}
+{
+  "config": {
+    "allowedOrigins": [],
+    "enabled": true,
+    "includeHubCounts": false,
+    "mailboxBranch": "main",
+    "mailboxPathPrefix": "hook",
+    "mailboxRepo": "gemquota/central",
+    "updatedAt": "2026-12-23T18:14:21.497Z"
+  },
+  "connectivity": "last_poll_failed",
+  "detail": "reduced",
+  "events": 0,
+  "lastCommandAt": null,
+  "lastPollAt": null,
+  "lastPollOutcome": "",
+  "lastSyncAt": null,
+  "latestEventSeq": 5,
+  "note": "Reduced-detail health for unattended callers: counts, queue, poll outcome and allowlist identities are owner-only. Unattended authority is mailbox-bound — only commands already committed in the inbox, byte-identical by hash, can be triggered.",
+  "queue": {
+    "accepted": 0,
+    "blocked": 0,
+    "completed": 0,
+    "expired": 0,
+    "failed": 0,
+    "queued": 0,
+    "running": 0
+  },
+  "records": 0,
+  "revision": 1,
+  "unpublishedAcks": 0,
+  "unpublishedEvents": 0,
+  "viewerlessRefusals": {
+    "count": 0,
+    "recent": []
+  }
+}
