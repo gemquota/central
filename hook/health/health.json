@@ -1,1 +1,43 @@
-{"connectivity":"last_poll_ok","revision":1}
+{
+  "config": {
+    "allowedOrigins": [
+      {
+        "identity": "gemquota",
+        "operations": [
+          "record.upsert",
+          "record.delete",
+          "snapshot.request",
+          "health.ping"
+        ],
+        "origin": "demo-client"
+      }
+    ],
+    "enabled": true,
+    "includeHubCounts": false,
+    "mailboxBranch": "main",
+    "mailboxPathPrefix": "hook",
+    "mailboxRepo": "gemquota/central",
+    "updatedAt": "2026-12-23T18:14:21.497Z"
+  },
+  "connectivity": "last_poll_ok",
+  "events": 5,
+  "lastCommandAt": "2026-12-23T19:37:01.323Z",
+  "lastPollAt": "2026-12-24T01:40:25.822Z",
+  "lastPollOutcome": "ok: Inbox 2 envelopes (cmd_demo_20261224_003, _004), both already acked in hook/acks/; no new commands. No unpublished acks/events. Snapshot hook/snapshots/snapshot-1.json (revision 1, commit 8dd6b434ed147511dec16aa4dffd0c5ce6465f03) and hook/health/health.json (commit ca6a004dffe71d67970234052c3a3fd078dc9f23) published to gemquota/central main, health read back verified. (inbox seen 2)",
+  "lastSyncAt": "2026-12-24T01:40:25.822Z",
+  "latestEventSeq": 5,
+  "note": "No public webhook or external Space-action ingress exists; transport is agent-mediated via the GitHub mailbox (hook-woken worker, 30m scheduled poll fallback). Connectivity is only claimed after a poll reports success.",
+  "queue": {
+    "accepted": 0,
+    "blocked": 0,
+    "completed": 3,
+    "expired": 0,
+    "failed": 1,
+    "queued": 0,
+    "running": 0
+  },
+  "records": 1,
+  "revision": 1,
+  "unpublishedAcks": 0,
+  "unpublishedEvents": 0
+}
