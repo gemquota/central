@@ -1,0 +1,16 @@
+{
+  "eventId": "9c650d270ccee52a",
+  "runId": "a30c709b-7c8d-4eeb-90eb-a37b68f054af",
+  "stateNumber": 3,
+  "symbolic": "A> 1+2",
+  "asker": "dayne",
+  "answerers": [
+    "gang",
+    "nyx"
+  ],
+  "operationId": "rre.probe",
+  "invocationId": "a7d06085-6a6b-4444-a8a3-23696ba0119a",
+  "status": "awaiting",
+  "awaitingWho": "Gang + Nyx — next operation, or rre.finish to close",
+  "timestamp": "2026-12-29T08:50:44Z"
+}
