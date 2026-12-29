@@ -1,0 +1,16 @@
+{
+  "eventId": "131688244632fa15",
+  "runId": "a30c709b-7c8d-4eeb-90eb-a37b68f054af",
+  "stateNumber": 3,
+  "symbolic": "A> 1+2",
+  "asker": "dayne",
+  "answerers": [
+    "gang",
+    "nyx"
+  ],
+  "operationId": "rre.ideate",
+  "invocationId": "5b21acf1-394e-43b5-b33a-d113b9b020f6",
+  "status": "awaiting_partner",
+  "awaitingWho": "Nyx to invoke her operation in-run",
+  "timestamp": "2026-12-29T03:06:22Z"
+}
